@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kid Chart — старт</title>
+  <script src="./_nav/nav.js" data-root="./" defer></script>
+  <style>
+    body {
+      margin: 0;
+      font: 16px/1.55 ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: #222;
+      background: #fff;
+    }
+    main {
+      max-width: 680px;
+      padding: 48px 32px 64px;
+    }
+    h1 { font-size: 28px; margin: 0 0 6px; }
+    .lead { font-size: 18px; color: #444; margin: 0 0 28px; }
+    h2 { font-size: 15px; text-transform: uppercase; letter-spacing: 0.05em; color: #777; margin: 32px 0 8px; }
+    ul { padding-left: 20px; margin: 0; }
+    li { margin: 4px 0; }
+    .note { margin-top: 36px; padding: 12px 14px; background: #f6f6f6; border-radius: 8px; font-size: 14px; color: #555; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Kid Chart</h1>
+    <p class="lead">Сімейний нотатник здоров'я дітей: уся історія здоров'я дитини в одному місці, нагадування про ліки й вітаміни та зведення змін для лікаря за 30 секунд.</p>
+
+    <h2>Для кого</h2>
+    <ul>
+      <li><strong>Основна персона:</strong> мама дитини з хронічним станом (регулярні візити, щоденні ліки, алергії).</li>
+      <li><strong>Другорядна:</strong> мама здорових дітей (застуди, вітаміни, планові огляди).</li>
+    </ul>
+
+    <h2>Ключова задача</h2>
+    <p>Однією рукою, за 2–3 дотики записати подію (симптом з фото, дані ліки чи вітаміни, візит), а перед візитом бачити зведення змін.</p>
+
+    <h2>MVP</h2>
+    <ul>
+      <li>Профілі дітей з блоком «Алергії та діагнози»</li>
+      <li>Стрічка подій: симптоми з фото, температура, візити, прийоми, нотатки</li>
+      <li>Ліки й вітаміни: розклад, нагадування, «дано / пропущено»</li>
+      <li>Питання до візиту й екран «Показати лікарю» за вибраний період</li>
+    </ul>
+
+    <h2>Межі</h2>
+    <ul>
+      <li>Щоденник, а не лікар: жодних діагнозів і порад щодо доз.</li>
+      <li>Приватність: дані на пристрої, фото не в галереї, експорт і видалення всього.</li>
+      <li>Mobile-first PWA, українська мова.</li>
+    </ul>
+
+    <p class="note">Усі дані в цьому репо вигадані. Повний бриф — у CLAUDE.md.</p>
+  </main>
+</body>
+</html>
