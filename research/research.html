@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kid Chart — ресерч</title>
+  <script src="../_nav/nav.js" data-root="../" defer></script>
+  <style>
+    :root {
+      --bg: #111315;
+      --surface: #181b1e;
+      --surface-2: #1e2226;
+      --line: #2a2f35;
+      --text: #e7e9eb;
+      --muted: #9aa1a8;
+      --accent: #8fc7b8;
+      --accent-2: #d9b38c;
+      --yes: #8fc7b8;
+      --no: #d9a0a0;
+    }
+    * { box-sizing: border-box; }
+    html { background: var(--bg); }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font: 15px/1.6 ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    main { max-width: 1120px; margin: 0 auto; padding: 48px 32px 96px; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    h1 { font-size: 34px; line-height: 1.2; margin: 0 0 8px; letter-spacing: -0.01em; }
+    h2 {
+      font-size: 22px; margin: 64px 0 6px; padding-top: 24px;
+      border-top: 1px solid var(--line);
+    }
+    h2 .num { color: var(--muted); font-weight: 400; margin-right: 8px; }
+    h3 { font-size: 16px; margin: 32px 0 10px; color: var(--text); }
+    p { margin: 0 0 12px; }
+    .lead { color: var(--muted); font-size: 16px; max-width: 760px; }
+    .muted { color: var(--muted); }
+    .small { font-size: 13px; }
+    nav.toc { display: flex; flex-wrap: wrap; gap: 8px; margin: 24px 0 0; }
+    nav.toc a {
+      padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px;
+      color: var(--text); font-size: 13px;
+    }
+    nav.toc a:hover { border-color: var(--accent); text-decoration: none; }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--line);
+      border-radius: 12px; padding: 18px 20px; margin: 16px 0;
+    }
+    .card.key { border-left: 3px solid var(--accent); }
+    .card.warn { border-left: 3px solid var(--accent-2); }
+    .grid { display: grid; gap: 16px; }
+    .grid-3 { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+    .grid-2 { grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
+    .grid .card { margin: 0; }
+    .card h4 { margin: 0 0 6px; font-size: 15px; }
+    .card p:last-child, .card ul:last-child { margin-bottom: 0; }
+    ul { margin: 0 0 12px; padding-left: 20px; }
+    li { margin: 4px 0; }
+
+    .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; margin: 16px 0; }
+    table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+    th, td { padding: 12px 14px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+    thead th {
+      background: var(--surface-2); font-weight: 600; font-size: 13px;
+      position: sticky; top: 0;
+    }
+    tbody tr:last-child td, tbody tr:last-child th { border-bottom: 0; }
+    tbody th { background: var(--surface); font-weight: 600; width: 200px; min-width: 170px; }
+    .matrix td { min-width: 190px; }
+    .group { display: block; color: var(--muted); font-weight: 400; font-size: 12px; }
+    .src { font-size: 12px; color: var(--muted); }
+    main { overflow-wrap: anywhere; }
+    .src a { color: var(--muted); border-bottom: 1px dotted var(--muted); }
+    .src a:hover { color: var(--accent); text-decoration: none; }
+    .tag { display: inline-block; font-size: 12px; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+    .tag.yes { color: var(--yes); border-color: #3d5a52; }
+    .tag.no { color: var(--no); border-color: #5a3d3d; }
+    .na { color: var(--muted); font-style: italic; }
+    .score { font-variant-numeric: tabular-nums; text-align: center; }
+    .score-table td, .score-table th { text-align: center; }
+    .score-table tbody th { text-align: left; }
+    .avg td { font-weight: 700; color: var(--accent); }
+    .unconfirmed { color: var(--accent-2); }
+
+    .shots { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; margin: 16px 0; }
+    figure { margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+    figure a { display: block; background: #0c0d0e; }
+    figure img { display: block; width: 100%; height: 260px; object-fit: cover; object-position: top; }
+    figcaption { padding: 10px 12px; font-size: 12.5px; color: var(--muted); }
+    figcaption strong { color: var(--text); font-weight: 600; display: block; }
+
+    ol.hyp { padding-left: 0; list-style: none; counter-reset: h; }
+    .sources td:first-child { white-space: nowrap; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
+    .sources td { font-size: 12.5px; word-break: break-word; }
+    :target { scroll-margin-top: 16px; }
+    tr:target td, tr:target th { background: #22302c; }
+    footer { margin-top: 64px; color: var(--muted); font-size: 13px; }
+
+    @media (max-width: 640px) {
+      main { padding: 32px 18px 80px; }
+      h1 { font-size: 28px; }
+    }
+  </style>
+</head>
+<body>
+<main>
+
+  <header>
+    <p class="muted small">Kid Chart · дослідження · 10.12.2026</p>
+    <h1>Ресерч: конкуренти, еталони, патерни</h1>
+    <p class="lead">Зведення кроків 03–06. Задача з брифу: однією рукою за 2–3 дотики записати подію дитини, щоб перед візитом бачити зведення змін для лікаря. Цінності для аудиторії: швидкість, порядок і спокій.</p>
+    <nav class="toc" aria-label="Зміст">
+      <a href="#sources-origin">Звідки дані</a>
+      <a href="#competitors">1 · Конкуренти</a>
+      <a href="#benchmark">2 · Бенчмарк</a>
+      <a href="#patterns">3 · Патерни</a>
+      <a href="#conclusions">4 · Висновки</a>
+      <a href="#screens">Скріни</a>
+      <a href="#sources">Джерела</a>
+    </nav>
+  </header>
+
+  <section id="sources-origin">
+    <div class="card warn">
+      <h4>Звідки дані</h4>
+      <ul>
+        <li><strong>З власного акаунта авторки не взято нічого.</strong> Застосунки не встановлювались, кабінети не відкривались. Закриті логіном екрани позначено «доступ обмежений».</li>
+        <li><strong>Публічні сторінки:</strong> сайти компаній, App Store, публічна довідка, стандарт AGP. Скріни зняті Playwright без входу в акаунт. На них лише рекламні макети компаній, без реальних даних дітей.</li>
+        <li><strong>Обмеження:</strong> Google Play віддав лише заголовки сторінок; довідка Huckleberry і Kinsa відповіла 403; сторінки Dexcom Clarity не відкрились. Функції описано за матеріалами розробників. <span class="unconfirmed">«Дані не підтверджені»</span> означає, що джерела немає.</li>
+      </ul>
+      <p class="small muted">Текстова версія: <a href="./research.md">research.md</a> · Нотатки кроків: <a href="./notes/03-competitors.md">03</a>, <a href="./notes/04-matrix.md">04</a>, <a href="./notes/05-benchmark.md">05</a>, <a href="./notes/06-patterns.md">06</a></p>
+    </div>
+  </section>
+
+  <!-- 1. КОНКУРЕНТИ -->
+  <section id="competitors">
+    <h2><span class="num">1</span>Конкуренти</h2>
+    <p class="muted">П'ять продуктів зі списку <a href="./notes/03-competitors.md">кроку 03</a>, усі три групи. Коди джерел у квадратних дужках ведуть до <a href="#sources">таблиці джерел</a>.</p>
+
+    <div class="table-wrap">
+      <table class="matrix">
+        <thead>
+          <tr>
+            <th>Вісь під Kid Chart</th>
+            <th>Helsi <span class="group">хард</span></th>
+            <th>«Мій малюк» <span class="group">хард</span></th>
+            <th>MyTherapy <span class="group">софт</span></th>
+            <th>Huckleberry <span class="group">аспіраційний</span></th>
+            <th>Kinsa <span class="group">аспіраційний</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th>1. Що видно на першому екрані</th>
+            <td>«Єдина медична екосистема», «Ваш час на здоров'я, а не на черги», кнопка «Почати зараз». У сторі: запис до лікаря, аналізи зі знижкою. Екран після входу — доступ обмежений. <span class="src">[<a href="#s-H-site">H-site</a>, <a href="#s-H-as">H-as</a>]</span></td>
+            <td>«Найкращий безкоштовний щоденник малюка», «Без підписок / реклами». Профіль дитини з плитками подій. Живий екран — доступ обмежений. <span class="src">[<a href="#s-H1-as">H1-as</a>]</span></td>
+            <td>«Reliable medication reminders». Макет «Today»: прийоми за часом з кружечками. Push «Confirm / Postpone». <span class="src">[<a href="#s-T-site">T-site</a>, <a href="#s-T-as">T-as</a>]</span></td>
+            <td>«Easy tracking… Mental load, lightened». Ім'я дитини, великі кольорові плитки з «2h ago» і таймером. <span class="src">[<a href="#s-B-site">B-site</a>]</span></td>
+            <td>«Support system… healthy» і одразу «ibuprofen, or a trip to the emergency room?». Профілі родини зверху, «Timeline». <span class="src">[<a href="#s-K-site">K-site</a>, <a href="#s-K-as">K-as</a>]</span></td>
+          </tr>
+          <tr>
+            <th>2. Задача ①: запис події за 2–3 дотики однією рукою</th>
+            <td>Щоденника подій немає. Є «Картки дітей», календар щеплень, нагадування про ліки. Симптомів з фото немає. Кроки — доступ обмежений. <span class="src">[<a href="#s-H-site">H-site</a>, <a href="#s-H-vac">H-vac</a>]</span></td>
+            <td>Температура, хвороби, щеплення, візити, ліки; фото до подій; віджет в один дотик. Дотики — доступ обмежений. <span class="src">[<a href="#s-H1-as">H1-as</a>]</span></td>
+            <td>«Confirm doses with a tap», «Confirm all». Симптоми в щоденнику, для візитів — нагадування. Фото не знайдено. <span class="src">[<a href="#s-T-as">T-as</a>, <a href="#s-T-site">T-site</a>]</span></td>
+            <td>«One-touch tracker», зокрема ліки. Симптоми лише для алергії, температури немає. <span class="src">[<a href="#s-B-as">B-as</a>, <a href="#s-B-site">B-site</a>]</span></td>
+            <td>Температура з термометра, «Tap to record a dose», симптоми в «Timeline». Фото не знайдено. <span class="src">[<a href="#s-K-as">K-as</a>]</span></td>
+          </tr>
+          <tr>
+            <th>3. Задача ②: зведення змін для лікаря за період</th>
+            <td><span class="tag no">немає</span> Лікар бачить календар щеплень. <span class="src">[<a href="#s-H-tp">H-tp</a>]</span></td>
+            <td><span class="tag no">немає звіту</span> CSV-експорт за будь-який період. <span class="src">[<a href="#s-H1-as">H1-as</a>]</span></td>
+            <td><span class="tag">частково</span> Місячний огляд, одноразовий код для лікаря. Формат — <span class="unconfirmed">дані не підтверджені</span>. <span class="src">[<a href="#s-T-as">T-as</a>, <a href="#s-T-site">T-site</a>]</span></td>
+            <td><span class="tag">частково</span> Окремі звіти, алергозвіт для педіатра. <span class="src">[<a href="#s-B-site">B-site</a>, <a href="#s-B-as">B-as</a>]</span></td>
+            <td><span class="tag">частково</span> Шеринг «illness timeline» з лікарем. Що бачить лікар, не описано. <span class="src">[<a href="#s-K-site">K-site</a>, <a href="#s-K-help">K-help</a>]</span></td>
+          </tr>
+          <tr>
+            <th>4. «Швидкість, порядок і спокій» — чи видно одразу</th>
+            <td>Порядок — частково; спокій — слабо: знижки, лічильники, платні плани, відгук про рекламні push. <span class="src">[<a href="#s-H-as">H-as</a>, <a href="#s-H-site">H-site</a>]</span></td>
+            <td><span class="tag yes">спокій</span> Теплі тони, «без реклами», смуги днів, віджети. <span class="src">[<a href="#s-H1-as">H1-as</a>]</span></td>
+            <td><span class="tag yes">порядок</span> «Today», зелені галочки, дія з push. Спокій нейтральний, червоний акцент. <span class="src">[<a href="#s-T-as">T-as</a>, <a href="#s-T-site">T-site</a>]</span></td>
+            <td><span class="tag yes">швидкість</span> Спокій заявлено текстом, але візуально — яскраві насичені плитки. <span class="src">[<a href="#s-B-site">B-site</a>, <a href="#s-B-as">B-as</a>]</span></td>
+            <td><span class="tag no">тривога</span> Шкала «Call Doctor» від зеленого до червоного, «Moderate Fever» кольором, «emergency room». <span class="src">[<a href="#s-K-as">K-as</a>, <a href="#s-K-site">K-site</a>]</span></td>
+          </tr>
+          <tr>
+            <th>5. Як задача завершується</th>
+            <td>Нагадування оцінити прийом; від щеплення — запис до лікаря. Підтвердження — доступ обмежений. <span class="src">[<a href="#s-H-as">H-as</a>, <a href="#s-H-vac">H-vac</a>]</span></td>
+            <td>Подія в стрічці дня; нагадувань немає; дані в iCloud. <span class="src">[<a href="#s-H1-as">H1-as</a>, <a href="#s-H1-pp">H1-pp</a>]</span></td>
+            <td>«Taken or skipped» записується сам; «Postpone»; сповіщення про низький залишок. <span class="src">[<a href="#s-T-site">T-site</a>, <a href="#s-T-as">T-as</a>]</span></td>
+            <td>Синхронізація з доглядальниками, нагадування про наступну дозу; Live Activity — платно. <span class="src">[<a href="#s-B-as">B-as</a>, <a href="#s-B-free">B-free</a>]</span></td>
+            <td>Подія в «Timeline», далі «Guidance»: що робити. <span class="src">[<a href="#s-K-as">K-as</a>]</span></td>
+          </tr>
+          <tr>
+            <th>6. Мова інтерфейсу</th>
+            <td>Українська. <span class="src">[<a href="#s-H-site">H-site</a>]</span></td>
+            <td>Українська + 32. <span class="src">[<a href="#s-H1-as">H1-as</a>]</span></td>
+            <td>EN + 31, українська є; сайт без української. <span class="src">[<a href="#s-T-as">T-as</a>, <a href="#s-T-site">T-site</a>]</span></td>
+            <td>Англійська (+ PT, ES). <span class="src">[<a href="#s-B-as">B-as</a>]</span></td>
+            <td>Англійська + ES, FR. <span class="src">[<a href="#s-K-as">K-as</a>]</span></td>
+          </tr>
+          <tr>
+            <th>7. Що відкрито без логіну</th>
+            <td>Сайт, лендинг щеплень, стор. Кабінет — доступ обмежений. <span class="src">[<a href="#s-H-site">H-site</a>]</span></td>
+            <td>Акаунта немає взагалі, тільки iOS. <span class="src">[<a href="#s-H1-pp">H1-pp</a>]</span></td>
+            <td>Сайт, стор. Акаунт — <span class="unconfirmed">дані не підтверджені</span>. <span class="src">[<a href="#s-T-as">T-as</a>]</span></td>
+            <td>Сайт, стор. Потрібен акаунт. <span class="src">[<a href="#s-B-site">B-site</a>]</span></td>
+            <td>Сайт, стор. Акаунт, імовірно, потрібен. <span class="src">[<a href="#s-K-as">K-as</a>]</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="grid grid-2">
+      <div class="card">
+        <h4>Три спільні патерни ринку</h4>
+        <ol>
+          <li>Головний екран — «сьогодні» або стрічка, над нею профіль дитини чи члена родини. <span class="src">[<a href="#s-H1-as">H1-as</a>, <a href="#s-T-as">T-as</a>, <a href="#s-B-site">B-site</a>, <a href="#s-K-as">K-as</a>]</span></li>
+          <li>Запис одним дотиком по заздалегідь заданій речі, часто з push чи віджета. Нову подію з фото ніхто не робить швидкою. <span class="src">[<a href="#s-T-as">T-as</a>, <a href="#s-B-as">B-as</a>, <a href="#s-H1-as">H1-as</a>, <a href="#s-K-as">K-as</a>]</span></li>
+          <li>Обмін з лікарем другорядний і погано описаний: ніхто не показує, що бачить лікар і за який період. <span class="src">[<a href="#s-H1-as">H1-as</a>, <a href="#s-T-site">T-site</a>, <a href="#s-K-site">K-site</a>, <a href="#s-B-as">B-as</a>]</span></li>
+        </ol>
+      </div>
+      <div class="card">
+        <h4>Три відмінності</h4>
+        <ol>
+          <li><strong>Щоденник чи порадник:</strong> Kinsa радить, Helsi продає послуги, «Мій малюк» і MyTherapy — нейтральні журнали. <span class="src">[<a href="#s-K-site">K-site</a>, <a href="#s-H-as">H-as</a>, <a href="#s-H1-as">H1-as</a>]</span></li>
+          <li><strong>Дані й приватність:</strong> «Мій малюк» без акаунта; Helsi, Huckleberry і Kinsa — з акаунтом; Kinsa вказує геолокацію й рекламне використання. <span class="src">[<a href="#s-H1-pp">H1-pp</a>, <a href="#s-K-as">K-as</a>]</span></li>
+          <li><strong>Мова і тон:</strong> україномовні лише Helsi і «Мій малюк»; яскраві кольори в більшості, теплі приглушені — тільки в «Мій малюк». <span class="src">[<a href="#s-H-site">H-site</a>, <a href="#s-H1-as">H1-as</a>, <a href="#s-B-site">B-site</a>]</span></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. БЕНЧМАРК -->
+  <section id="benchmark">
+    <h2><span class="num">2</span>Бенчмарк</h2>
+    <div class="card key">
+      <h4>Вимір: зведення змін для лікаря за період</h4>
+      <p>Мама не бачить заздалегідь, що саме і в якому порядку побачить лікар. Ринок дає їй CSV, одноразовий код або сирий таймлайн замість короткого «що змінилось з минулого візиту». Це єдина вісь матриці, де слабкі всі п'ятеро. <span class="src">[<a href="#s-H1-as">H1-as</a>, <a href="#s-T-site">T-site</a>, <a href="#s-K-site">K-site</a>]</span></p>
+    </div>
+
+    <h3>Оцінка еталонів (1–5)</h3>
+    <p class="muted small">? — оцінка з непрямих даних · н/д — даних немає, у середнє не входить. Що означають 1, 3 і 5 за кожним критерієм — у <a href="./notes/05-benchmark.md">05-benchmark.md</a>.</p>
+    <div class="table-wrap">
+      <table class="score-table">
+        <thead>
+          <tr>
+            <th>Критерій</th>
+            <th>mySugr <span class="group">діабет · PDF</span></th>
+            <th>AGP Report <span class="group">стандарт клініки</span></th>
+            <th>Migraine Buddy <span class="group">мігрень</span></th>
+            <th>Apple Health <span class="group">Medical ID, Trends</span></th>
+            <th>Guava <span class="group">Visit Prep</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><th>К1 Швидкість доступу</th><td>3?</td><td class="na">н/д</td><td>4</td><td>4</td><td>3?</td></tr>
+          <tr><th>К2 Вибір періоду</th><td>3</td><td>3</td><td class="na">н/д</td><td>2</td><td>2?</td></tr>
+          <tr><th>К3 Акцент на змінах</th><td>3</td><td>4</td><td>3?</td><td>4</td><td>3?</td></tr>
+          <tr><th>К4 Ієрархія для лікаря</th><td>3</td><td>5</td><td>3?</td><td>4</td><td>4</td></tr>
+          <tr><th>К5 Прев'ю і контроль</th><td>1?</td><td class="na">н/д</td><td>2</td><td>3</td><td>3?</td></tr>
+          <tr><th>К6 Наочність динаміки</th><td>4</td><td>5</td><td class="na">н/д</td><td>3</td><td>4</td></tr>
+          <tr><th>К7 Нейтральність (спокій)</th><td>2</td><td>2</td><td>4</td><td>4?</td><td>3</td></tr>
+          <tr><th>К8 Приватність показу</th><td>2</td><td class="na">н/д</td><td>2</td><td>4</td><td>3</td></tr>
+          <tr class="avg"><th>Середнє</th><td>2,6</td><td>3,8</td><td>3,0</td><td>3,5</td><td>3,1</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="small muted">Джерела оцінок: <a href="#s-MS-pdf">MS-pdf</a>, <a href="#s-MS-img">MS-img</a>, <a href="#s-AGP-about">AGP-about</a>, <a href="#s-AGP-rep">AGP-rep</a>, <a href="#s-AGP-cl">AGP-cl</a>, <a href="#s-AH-mid">AH-mid</a>, <a href="#s-AH-sum">AH-sum</a>, <a href="#s-GV-prep">GV-prep</a>, <a href="#s-GV-sym">GV-sym</a>; повний перелік — у <a href="./notes/05-benchmark.md">05-benchmark.md</a>.</p>
+
+    <h3>Топ-3 механізми для MVP</h3>
+    <div class="grid grid-3">
+      <div class="card key">
+        <h4>1 · Один екран зі сталим порядком</h4>
+        <p>Алергії й діагнози → поточні ліки → що змінилось → симптоми з фото → візити → питання. Лікар звикає до формату, мама знає, що він побачить.</p>
+        <p class="src">AGP: один аркуш замість 17–18 сторінок, 4–19 хв економії на візит [<a href="#s-AGP-about">AGP-about</a>, <a href="#s-AGP-cl">AGP-cl</a>]; Medical ID [<a href="#s-AH-mid">AH-mid</a>]</p>
+      </div>
+      <div class="card key">
+        <h4>2 · Зведення разом із питаннями до візиту</h4>
+        <p>Питання до лікаря — у тому ж зведенні, період за замовчуванням — «з останнього візиту». Мама не збирає зведення, а відкриває готове.</p>
+        <p class="src">Guava Visit Prep [<a href="#s-GV-sym">GV-sym</a>, <a href="#s-GV-prep">GV-prep</a>]; як обирається період — <span class="unconfirmed">дані не підтверджені</span></p>
+      </div>
+      <div class="card key">
+        <h4>3 · Явні зміни замість дампу</h4>
+        <p>Блок «Змінилось за період»: нові й припинені ліки, нові симптоми, кількість записів температури. Тільки факти, без оцінок.</p>
+        <p class="src">Apple Health Trends [<a href="#s-AH-sum">AH-sum</a>]; для порівняння — середні mySugr [<a href="#s-MS-pdf">MS-pdf</a>]</p>
+      </div>
+    </div>
+    <div class="card warn">
+      <h4>Не спрацює: кольорові зони «норма / поза нормою»</h4>
+      <p>У діабеті цілі загальноприйняті, тому колір там — спільна мова пацієнта й лікаря <span class="src">[<a href="#s-AGP-rep">AGP-rep</a>, <a href="#s-MS-img">MS-img</a>]</span>. Для температури чи висипу дитини «норму» довелося б визначати нам самим, а це інтерпретація, яку забороняє бриф (CLAUDE.md, розділ 5). Червоні позначки ще й суперечать принципу «спокій замість тривоги» (розділ 8). Той самий ризик видно в Kinsa <span class="src">[<a href="#s-K-as">K-as</a>]</span>.</p>
+    </div>
+  </section>
+
+  <!-- 3. ПАТЕРНИ -->
+  <section id="patterns">
+    <h2><span class="num">3</span>Патерни</h2>
+    <p class="muted">Ключова задача: мама однією рукою за 2–3 дотики записує подію дитини, щоб перед візитом записи самі склались у зведення для лікаря. Усі п'ять патернів — у <a href="./notes/06-patterns.md">06-patterns.md</a>.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Патерн</th><th>Що йде першим</th><th>Приклад</th><th>Для нас</th></tr></thead>
+        <tbody>
+          <tr><th>П1 «+» → тип → коротка форма</th><td>Тип події</td><td>«Мій малюк» <span class="src">[<a href="#s-H1-as">H1-as</a>]</span></td><td><span class="tag yes">обраний</span></td></tr>
+          <tr><th>П2 Плитки в один дотик</th><td>Готова дія</td><td>Huckleberry <span class="src">[<a href="#s-B-site">B-site</a>]</span></td><td>прискорювач усередині П1</td></tr>
+          <tr><th>П3 Порядок денний «Сьогодні»</th><td>Розклад</td><td>MyTherapy <span class="src">[<a href="#s-T-as">T-as</a>]</span></td><td><span class="tag">другий, за умови</span></td></tr>
+          <tr><th>П4 Спочатку знімок, потім розбір</th><td>Фото</td><td>сканери чеків — <span class="unconfirmed">дані не підтверджені</span></td><td>прискорювач усередині П1</td></tr>
+          <tr><th>П5 Запис фразою</th><td>Вільний текст чи голос</td><td>quick add у планувальниках — <span class="unconfirmed">дані не підтверджені</span></td><td><span class="tag no">не підходить</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card key">
+      <h4>Обраний: П1 «Кнопка "+" → вибір типу → коротка форма»</h4>
+      <ol>
+        <li><strong>Одна точка входу для всіх чотирьох типів подій</strong> — симптом з фото, ліки, візит, нотатка (CLAUDE.md, розділ 4.2). «+ → Симптом → знімок» дає 3 дотики, якщо зберігати одразу. На людях — <span class="unconfirmed">дані не підтверджені</span>.</li>
+        <li><strong>Бриф уже описує цей патерн:</strong> велика «+» у зоні великого пальця, тип за один дотик, мінімум полів, значення за замовчуванням (розділ 8).</li>
+        <li><strong>Типізовані події самі розкладаються по блоках</strong> «Показати лікарю» (розділ 4.4) і дають «Змінилось за період» без ручного розбору.</li>
+      </ol>
+      <p class="small muted">Другий, за умови: П3 «Сьогодні», якщо в дитини щоденні ліки за розкладом і нагадування доходять. Чи працюють кнопки дій у web push на iOS — <span class="unconfirmed">дані не підтверджені</span>. Не підходить П5: повільно однією рукою, ненадійний розбір української, хмарне розпізнавання (розділи 5 і 6).</p>
+    </div>
+  </section>
+
+  <!-- 4. ВИСНОВКИ -->
+  <section id="conclusions">
+    <h2><span class="num">4</span>Висновки: прогалини і гіпотези</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>#</th><th>Прогалина</th><th>Гіпотеза</th><th>Випливає з</th></tr></thead>
+        <tbody>
+          <tr><th>Г1</th><td>Зведення для лікаря ніхто не робить головною функцією</td><td>Якщо «Показати лікарю» — один екран зі сталим порядком і блоком «Змінилось за період», мама покаже зміни за ≤ 30 с</td><td><a href="#competitors">1</a> (патерн 3, вісь 3), <a href="#benchmark">2</a> (механізми 1, 3)</td></tr>
+          <tr><th>Г2</th><td>Нову подію з фото ніхто не записує швидко</td><td>Якщо «+ → Симптом → знімок» зберігається одразу, запис займе ≤ 3 дотики й ≤ 10 с, і фото перестануть губитися в галереї</td><td><a href="#competitors">1</a> (патерн 2, вісь 2), <a href="#patterns">3</a> (П1)</td></tr>
+          <tr><th>Г3</th><td>Ринок або тривожить, або спокійний без медичної глибини</td><td>Якщо показувати тільки факти й графіки нейтральним кольором, мама відчує спокій, а лікар не втратить інформації</td><td><a href="#competitors">1</a> (відмінність 1, вісь 4), <a href="#benchmark">2</a> (не спрацює)</td></tr>
+          <tr><th>Г4</th><td>Більшість вимагає акаунт і передає дані</td><td>Якщо дані лишаються на телефоні без реєстрації і це прямо сказано в інтерфейсі, мами охочіше фотографуватимуть симптоми й документи</td><td><a href="#competitors">1</a> (відмінність 2, вісь 7)</td></tr>
+          <tr><th>Г5</th><td>Немає україномовного спокійного щоденника для дитини з хронічним станом</td><td>Продукт, зосереджений на щоденних ліках, алергіях і регулярних візитах, буде кориснішим для primary-персони, ніж бебі-трекери й медичні кабінети</td><td><a href="#competitors">1</a> (відмінність 3, вісь 6)</td></tr>
+          <tr><th>Г6</th><td>Заплановані дози швидко відмічаються лише там, де доходять сповіщення</td><td>Екран «Сьогодні» з «дано / пропущено» одним дотиком зменшить кількість забутих прийомів. Умова: push на iOS — <span class="unconfirmed">дані не підтверджені</span></td><td><a href="#competitors">1</a> (вісь 5), <a href="#patterns">3</a> (П3)</td></tr>
+          <tr><th>Г7</th><td>Невідомо, чи достатньо лікарю екрана на телефоні мами без PDF</td><td>Якщо так, PDF у v1 не потрібен. Перевірити з 2–3 педіатрами чи алергологами</td><td><a href="#competitors">1</a> (патерн 3), <a href="#benchmark">2</a> (механізм 1)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- СКРІНИ -->
+  <section id="screens">
+    <h2><span class="num">·</span>Скріни публічних сторінок</h2>
+    <p class="muted small">Знято Playwright 10.12.2026 без входу в акаунт: сайти у вікні 390×844, App Store — 1280×1400. Лише рекламні макети компаній. Натисніть, щоб відкрити в повному розмірі.</p>
+    <div class="shots">
+      <figure><a href="./screens/04-helsi-site-mobile.png"><img src="./screens/04-helsi-site-mobile.png" alt="Helsi: перший екран сайту app.helsi.me на мобільному" loading="lazy"></a><figcaption><strong>Helsi · сайт</strong>«Єдина медична екосистема». <a href="#s-H-site">H-site</a></figcaption></figure>
+      <figure><a href="./screens/04-helsi-vaccination-calendar-mobile.png"><img src="./screens/04-helsi-vaccination-calendar-mobile.png" alt="Helsi: лендинг календаря щеплень" loading="lazy"></a><figcaption><strong>Helsi · календар щеплень</strong>Лендинг відкритий без логіну. <a href="#s-H-vac">H-vac</a></figcaption></figure>
+      <figure><a href="./screens/04-helsi-appstore.png"><img src="./screens/04-helsi-appstore.png" alt="Helsi у App Store: скріни застосунку і відгуки" loading="lazy"></a><figcaption><strong>Helsi · App Store</strong>Запис до лікаря, аналізи, «Прийоми та направлення». <a href="#s-H-as">H-as</a></figcaption></figure>
+      <figure><a href="./screens/04-miy-malyuk-appstore.png"><img src="./screens/04-miy-malyuk-appstore.png" alt="«Мій малюк» у App Store" loading="lazy"></a><figcaption><strong>«Мій малюк» · App Store</strong>Теплі тони, «без реклами». <a href="#s-H1-as">H1-as</a></figcaption></figure>
+      <figure><a href="./screens/04-mytherapy-site-mobile.png"><img src="./screens/04-mytherapy-site-mobile.png" alt="MyTherapy: перший екран сайту з макетом Today" loading="lazy"></a><figcaption><strong>MyTherapy · сайт</strong>Макет «Today» з відмітками. <a href="#s-T-site">T-site</a></figcaption></figure>
+      <figure><a href="./screens/04-mytherapy-appstore.png"><img src="./screens/04-mytherapy-appstore.png" alt="MyTherapy у App Store: push Confirm / Postpone" loading="lazy"></a><figcaption><strong>MyTherapy · App Store</strong>Push «Confirm / Postpone». <a href="#s-T-as">T-as</a></figcaption></figure>
+      <figure><a href="./screens/04-huckleberry-tracking-mobile.png"><img src="./screens/04-huckleberry-tracking-mobile.png" alt="Huckleberry: сторінка трекінгу з плитками" loading="lazy"></a><figcaption><strong>Huckleberry · трекінг</strong>Плитки в один дотик. <a href="#s-B-site">B-site</a></figcaption></figure>
+      <figure><a href="./screens/04-huckleberry-appstore.png"><img src="./screens/04-huckleberry-appstore.png" alt="Huckleberry у App Store" loading="lazy"></a><figcaption><strong>Huckleberry · App Store</strong>«Your Family's Second Brain». <a href="#s-B-as">B-as</a></figcaption></figure>
+      <figure><a href="./screens/04-kinsa-app-mobile.png"><img src="./screens/04-kinsa-app-mobile.png" alt="Kinsa: сторінка застосунку з порадами" loading="lazy"></a><figcaption><strong>Kinsa · сайт</strong>Поради вже на першому екрані. <a href="#s-K-site">K-site</a></figcaption></figure>
+      <figure><a href="./screens/04-kinsa-appstore.png"><img src="./screens/04-kinsa-appstore.png" alt="Kinsa у App Store: Timeline і шкала Call Doctor" loading="lazy"></a><figcaption><strong>Kinsa · App Store</strong>«Timeline» і шкала «Call Doctor». <a href="#s-K-as">K-as</a></figcaption></figure>
+    </div>
+  </section>
+
+  <!-- ДЖЕРЕЛА -->
+  <section id="sources">
+    <h2><span class="num">·</span>Джерела</h2>
+    <p class="muted small">Усе — публічні сторінки, переглянуті 10.12.2026 без входу в акаунт.</p>
+    <div class="table-wrap">
+      <table class="sources">
+        <tbody>
+          <tr id="s-H-site"><td>H-site</td><td><a href="https://app.helsi.me/">https://app.helsi.me/</a></td></tr>
+          <tr id="s-H-vac"><td>H-vac</td><td><a href="https://app.helsi.me/vaccination-calendar">https://app.helsi.me/vaccination-calendar</a></td></tr>
+          <tr id="s-H-as"><td>H-as</td><td><a href="https://apps.apple.com/ua/app/helsi/id1536904940">https://apps.apple.com/ua/app/helsi/id1536904940</a></td></tr>
+          <tr id="s-H-tp"><td>H-tp</td><td><a href="https://thepage.ua/ua/news/helsi-dodav-kalendar-vakcinacij">https://thepage.ua/ua/news/helsi-dodav-kalendar-vakcinacij</a></td></tr>
+          <tr id="s-H1-as"><td>H1-as</td><td><a href="https://apps.apple.com/ua/app/id1439575933?l=uk">https://apps.apple.com/ua/app/id1439575933?l=uk</a></td></tr>
+          <tr id="s-H1-pp"><td>H1-pp</td><td><a href="http://neiman.tilda.ws/mybaby-privacy-policy">http://neiman.tilda.ws/mybaby-privacy-policy</a></td></tr>
+          <tr id="s-T-site"><td>T-site</td><td><a href="https://www.mytherapyapp.com/">https://www.mytherapyapp.com/</a></td></tr>
+          <tr id="s-T-as"><td>T-as</td><td><a href="https://apps.apple.com/ua/app/mytherapy-medication-reminder/id662170995">https://apps.apple.com/ua/app/mytherapy-medication-reminder/id662170995</a></td></tr>
+          <tr id="s-B-site"><td>B-site</td><td><a href="https://huckleberrycare.com/product/tracking">https://huckleberrycare.com/product/tracking</a></td></tr>
+          <tr id="s-B-free"><td>B-free</td><td><a href="https://huckleberrycare.com/product/free">https://huckleberrycare.com/product/free</a></td></tr>
+          <tr id="s-B-as"><td>B-as</td><td><a href="https://apps.apple.com/us/app/huckleberry-baby-child/id1169136078">https://apps.apple.com/us/app/huckleberry-baby-child/id1169136078</a></td></tr>
+          <tr id="s-K-site"><td>K-site</td><td><a href="https://www.kinsahealth.com/kinsa-app">https://www.kinsahealth.com/kinsa-app</a></td></tr>
+          <tr id="s-K-as"><td>K-as</td><td><a href="https://apps.apple.com/us/app/kinsa/id1469151284">https://apps.apple.com/us/app/kinsa/id1469151284</a></td></tr>
+          <tr id="s-K-help"><td>K-help</td><td>https://support.kinsahealth.com/hc/en-us — 403, доступ обмежений</td></tr>
+          <tr id="s-MS-pdf"><td>MS-pdf</td><td><a href="https://www.mysugr.com/support/en/understanding-pdf-report">https://www.mysugr.com/support/en/understanding-pdf-report</a></td></tr>
+          <tr id="s-MS-img"><td>MS-img</td><td><a href="https://mysugr.com/files/styles/article_inline/public/media/images/article-inline/mysugr-pdf-report-800x1132-en-724x1024.jpg">Зразок PDF-звіту mySugr</a></td></tr>
+          <tr id="s-AGP-about"><td>AGP-about</td><td><a href="https://www.agpreport.org/agp/about">https://www.agpreport.org/agp/about</a></td></tr>
+          <tr id="s-AGP-rep"><td>AGP-rep</td><td><a href="https://www.agpreport.org/agp/agpreports">https://www.agpreport.org/agp/agpreports</a></td></tr>
+          <tr id="s-AGP-cl"><td>AGP-cl</td><td><a href="https://www.agpreport.org/agp/clinics">https://www.agpreport.org/agp/clinics</a></td></tr>
+          <tr id="s-AH-mid"><td>AH-mid</td><td><a href="https://support.apple.com/guide/iphone/set-up-and-view-your-medical-id-iph08022b192/ios">support.apple.com — Medical ID</a></td></tr>
+          <tr id="s-AH-sum"><td>AH-sum</td><td><a href="https://support.apple.com/guide/iphone/view-your-health-data-iphe3d379c32/ios">support.apple.com — Summary, Trends</a></td></tr>
+          <tr id="s-GV-prep"><td>GV-prep</td><td><a href="https://guavahealth.com/prepare-for-visits">https://guavahealth.com/prepare-for-visits</a></td></tr>
+          <tr id="s-GV-sym"><td>GV-sym</td><td><a href="https://guavahealth.com/symptom-tracker">https://guavahealth.com/symptom-tracker</a></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer>Kid Chart · ресерч · усі дані про дітей у репо вигадані · текстова версія — <a href="./research.md">research.md</a></footer>
+</main>
+</body>
+</html>

@@ -20,5 +20,10 @@
 | [index.html](./index.html) · [на сайті](https://roksolana-m.github.io/kid-chart/) | Стартова сторінка з навігатором |
 | [_nav/tree.js](./_nav/tree.js) | Дерево сторінок, реєстр для навігатора |
 | [_nav/nav.js](./_nav/nav.js) · [_nav/nav.css](./_nav/nav.css) | Скрипт і стилі бокового меню |
-| [research/](./research/) | Дослідження (поки порожньо) |
-| [research/screens/](./research/screens/) | Скріни референсів (поки порожньо) |
+| [research/research.md](./research/research.md) | **Зведення дослідження:** конкуренти, бенчмарк, патерни, гіпотези |
+| [research/research.html](./research/research.html) · [на сайті](https://roksolana-m.github.io/kid-chart/research/research.html) | Те саме зведення односторінковою HTML-сторінкою з таблицями й скрінами |
+| [research/notes/03-competitors.md](./research/notes/03-competitors.md) | Конкуренти: хард, софт, аспіраційні |
+| [research/notes/04-matrix.md](./research/notes/04-matrix.md) | Матриця 5 конкурентів за осями задачі |
+| [research/notes/05-benchmark.md](./research/notes/05-benchmark.md) | Бенчмарк виміру «Зведення змін для лікаря» |
+| [research/notes/06-patterns.md](./research/notes/06-patterns.md) | 5 UX-патернів ключової задачі і вибір для MVP |
+| [research/screens/](./research/screens/) | Скріни публічних сторінок конкурентів (`04-*.png`) |
