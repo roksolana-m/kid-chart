@@ -15,5 +15,8 @@ window.KC_NAV_TREE = [
   { title: "Kid Chart — старт", href: "index.html" },
   { title: "Ресерч", children: [
     { title: "Ресерч: конкуренти, бенчмарк, патерни", href: "research/research.html" }
+  ] },
+  { title: "Персони", children: [
+    { title: "Персони, jobs і JTBD-матриця", href: "personas.html" }
   ] }
 ];

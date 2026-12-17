@@ -149,9 +149,119 @@
 
 ---
 
+## 5. Доресерч після персон
+
+Дата: 16.12.2026. Відповідає на питання П1–П3 з [notes/personas-review.md](./notes/personas-review.md). Шукали тільки там, де радить критика: відгуки в App Store і Google Play на п'ять конкурентів, коментарі в соцмережах, форуми.
+
+### 5.1 Що вдалося прочитати
+
+| Джерело | Результат | Прочитано відгуків |
+|---|---|---|
+| App Store, MyTherapy [T-rss] | Вітрини US і UA, найновіші й «найкорисніші» | 179 |
+| App Store, Huckleberry [B-rss] | Вітрина US, найновіші й «найкорисніші» | 189 |
+| App Store, Kinsa [K-rss] | Вітрина US, найновіші й «найкорисніші» | 109 дослівно (ще ~29 обрізано, не враховано) |
+| App Store, Helsi [H-rss] | Вітрина UA, найновіші й «найкорисніші» | 100 |
+| App Store, «Мій малюк» [H1-rss] | Вітрина UA, найновіші й «найкорисніші» | 58 |
+| **Разом App Store** | | **635** |
+| Google Play [GP] | Видно тільки рейтинг і кількість відгуків, тексту відгуків немає. Kinsa в пошуку не знайдено | 0 |
+| Reddit [RD] | Запити заблоковано | 0 |
+| Facebook Kinsa й Huckleberry [FB] | Сторінки за логіном | 0 |
+| Українські Facebook-групи й Telegram-чати | Не пробували: закриті, потрібен вхід | 0 |
+
+**Обмеження:**
+- Вибірка — перші сторінки найновіших і «найкорисніших» відгуків, а не випадкова.
+- Відгуки розкладали за категоріями агенти-моделі за текстом. Межові випадки рахували окремо.
+- Для Huckleberry, Kinsa і MyTherapy це переважно американська вітрина.
+- Цитати дослівні, мовою оригіналу, без імен авторів. Відгуки, де названо конкретний діагноз дитини, переказано категорією без діагнозу (CLAUDE.md, «Дані»).
+
+### 5.2 П1. Хто користується
+
+| Продукт | Хронічний стан дитини, щоденні ліки | Епізод хвороби дитини | Рутина малюка | Дорослий для себе | Інший дорослий | Без контексту чи «для кого» |
+|---|---|---|---|---|---|---|
+| MyTherapy (179) | 0 (1 межовий) | 0 | 0 | **98** | 3 | 76 |
+| Huckleberry (189) | 0 (2 межові) | 1 (+3 побічно) | **149** | — | 7 інше | 30 |
+| Kinsa (109) | 1 (+2 межові) | **17** (+22 «хвора дитина» без деталей) | 5 | 8 | 5 | 49 |
+| Helsi (100) | 0 | 0 | — | 7 | — | 93 |
+| «Мій малюк» (58) | 0 | 0 | **25** | 1 | — | 32 |
+
+**Висновки:**
+- **Батьків дітей з хронічним станом серед 635 відгуків майже немає:** 1 точний випадок (Kinsa, багаторічне лікування дитини, температуру стежать застосунком) і 5 межових. Персону P1 це **не підтверджує**. Але й не спростовує: жоден із п'яти продуктів не зроблений під таких батьків, тож у їхніх відгуках таких людей і не мало бути видно.
+- **MyTherapy — продукт для дорослих, які приймають ліки самі:** 98 зі 102 відгуків, де видно, для кого. Жодного батька, який веде ліки дитини. Один відгук прямо просить такий продукт для дітей: «Would love if you make one just like it for me to use to keep track of my kids’ meds!» (5★, 2024-10-19) [T-rss].
+- **Рутина малюка — найбільша видима група:** Huckleberry 149 з 189, «Мій малюк» 25 з 58. P3 **підтверджено**.
+- **Епізод хвороби — друга група:** Kinsa 17 відгуків про разову хворобу і 22 від батьків хворої дитини без деталей. Huckleberry: «when my little got sick for the first time I was able to track when they got medicine and what kind» (5★, 2026-11-13). P2 **підтверджено**.
+- **Helsi:** переважно дорослі, запис до лікаря й документи. Один відгук від батьків: «Зробіть щоб за замовчуванням завжди показувало дитину першу, а не маму» (4★, 2026-12-04) [H-rss].
+- **Англійську в Helsi просить 1 відгук зі 100:** «Please add support of English to your app.» (5★, 2022-09-17) [H-rss]. У розділі 1.1 це звучало як «користувачі просять».
+
+### 5.3 П2. Що роблять із записами перед візитом і на прийомі
+
+| Продукт | Переглядають самі (до візиту чи щоб побачити тренди) | Показують чи передають лікарю | Проблеми |
+|---|---|---|---|
+| MyTherapy (дорослі для себе) | 5 | 7 | 2 (формат експорту, немає CSV) |
+| Huckleberry | 7 + 4 «щоб побачити тренди» | 10 | 6 |
+| Kinsa | 3 | 6 | 3 |
+| Helsi | 0 | 0 | 12 (запис до лікаря й документи) |
+| «Мій малюк» | 0 | 0 | 1 (прохання календаря візитів) |
+
+**Дослівно:**
+- «when the pediatrician asks how many diapers or feeds they have, I actually can give them an answer» (Huckleberry, 5★, 2026-11-21) [B-rss]
+- «keeps track of everything I might need to reference at the pediatrician’s office» (Huckleberry, 5★, 2026-12-09) [B-rss]
+- «The summary page has been so helpful for us to recognize trends» (Huckleberry, 5★, 2025-06-16) [B-rss]
+- «I can easily look back at the app and tell the doctor every detail» (Kinsa, 5★, 2022-06-25) [K-rss]
+- «hand my phone to the doctor so they can see everything I documented about the sickness» (Kinsa, 5★, 2025-02-20) [K-rss]
+- «The reports let me give my physician a PDF as needed.» (MyTherapy, 5★, 2025-11-26) [T-rss]
+- Проблеми: «Exporting data for review with lactation or pediatricians would be helpful» (Huckleberry, 4★, 2024-05-14); «I can no longer see the notes in the “List” under “Reports”» (Huckleberry, 1★, 2026-11-25); «Подивитися минулі документи, відвіданих лікарів неможливо» (Helsi, 1★, 2026-02-10); «Не можна роздрукувати направлення!» (Helsi, 1★, 2026-12-14).
+
+**Висновки:**
+- **На прийомі батьки використовують записи передусім, щоб відповідати на питання лікаря фактами,** і показують лікарю телефон. Це видно в P2 (Kinsa) і P3 (Huckleberry). Про P1 даних немає.
+- **Самі батьки переглядають записи, щоб побачити тренди,** — 4 відгуки на Huckleberry. Це частково підтримує рамку «зведення насамперед для мами», але дані — з рутини малюка.
+- **PDF чи експорт:** 2 позитивні згадки (MyTherapy, дорослі для себе) і 1 прохання (Huckleberry). Скарг «лікар не подивився» — 0.
+- **Підготовку питань до візиту не згадує жоден відгук із 635.** Цей job не підтверджено.
+- **Г7 частково:** показати лікарю телефон працює в американських відгуках. Про українських лікарів даних немає.
+
+### 5.4 П3. Реакція на оцінки, поради й неточні дані
+
+| Продукт | Заспокоює | Тривожить |
+|---|---|---|
+| Huckleberry | 10 прямо («peace of mind», «reassurance») + 58 позитивних про точність прогнозів і поради | 3 прямо + 3 про тиск і безпеку |
+| Kinsa | 1 прямо + 1 межовий; ще 5 позитивних про поради | 2 (зайва ескалація до лікаря чи ER) |
+| Helsi | 0 | 4 (фейкові «термінові» сповіщення й попередження безпеки); 18 скарг на рекламу |
+| «Мій малюк» | 2 позитивні про прогноз сну | 0 |
+| MyTherapy | 0 про оцінки | 0 |
+
+**Дослівно:**
+- Заспокоює: «gave me a peace of mind that I’m not doing a bad job» (Huckleberry, 5★, 2026-11-08); «you can demystify that and actually see that your baby HAS done enough» (Huckleberry, 5★, 2023-03-22); «it told me to call the doctor, but not to worry» (Kinsa, 5★, 2025-06-20).
+- Тривожить: «I found myself constantly looking at my phone and anxiously looking to Huckleberry for guidance» (Huckleberry, 3★, 2026-05-11); «I’ve found myself obsessing over when I forget to log something immediately» (Huckleberry, 4★, 2023-10-27); «It’ll also tell you to contact your dr or go to the ER when it isn’t necessary.» (Kinsa, 1★, 2022-08-24); «“Термінове сповіщення від вашого лікаря”» (Helsi, 1★, 2026-12-10); «Я не хочу отримувати сповіщення рекламного характеру!» (Helsi, 1★, 2023-11-06).
+
+**Неточні дані — найчастіша скарга в усіх продуктах:**
+
+| Продукт | Скарг | Що саме неточне |
+|---|---|---|
+| Huckleberry | 25 | Записи батьків губляться чи змінюються (12), не синхронізуються між доглядальниками (3), прогнози сну (3), графіки й підсумки (2), схожі кольори → запис не туди (2) |
+| MyTherapy | 17 | Статус «прийнято / пропущено» неправильний, дози зникають після оновлення, час запису = час нагадування |
+| Kinsa | 5 | Показники термометра |
+| Helsi | 8 | Результати й направлення відображаються некоректно чи зникають |
+| «Мій малюк» | 2 | Діаграма ваги, інтервали між годуваннями |
+
+- «lack of tech support has added so much anxiety!» — після втрати записів (Huckleberry, 5★, 2024-02-16); «I lost three months worth of data trying to reinstall it» (Huckleberry, 5★, 2024-02-16) [B-rss].
+- «One parent thinks they logged the medicine and the other doesn’t see a log» … «baby gets two doses of medicine much closer than he should» (Huckleberry, 2★, 2024-06-13) [B-rss].
+- «is marking meds as “missed” when I repeatedly tried to mark it as “taken.”» (MyTherapy, 1★, 2026-10-14) [T-rss].
+- Конкретний відгук про «неточні дані», згаданий у розділі 1.1, у вибірці однозначно не знайдено [?].
+
+**Висновки:**
+- **Поради й прогнози батьки частіше описують як заспокійливі, ніж тривожні.** Гіпотезу «спокій дають факти без оцінок» (Г3) **не підтверджено**. У відгуках спокій означає «я все роблю правильно» і «нічого не пропущено».
+- **Тривогу викликають:** зайва ескалація (Kinsa), тиск усе записувати (Huckleberry), фейкові «термінові» сповіщення (Helsi), втрата записів (Huckleberry, MyTherapy).
+- **Записи, які губляться чи змінюються, — головний підрив довіри,** понад 50 скарг разом.
+- Поради й інтерпретації в Kid Chart заборонені брифом (CLAUDE.md, розділ 5). Це рішення продукту, і дані його не скасовують. Але спокій тоді має давати щось інше, наприклад видимо повні записи. Це гіпотеза [?].
+
+### 5.5 Що змінилось у персонах і jobs
+
+Див. блоки «Що змінилося після доресерчу» в [personas.md](../personas.md) і [jtbd.md](../jtbd.md).
+
+---
+
 ## Джерела
 
-Усі джерела — публічні сторінки, переглянуті 10.12.2026 без входу в акаунт.
+Усі джерела — публічні сторінки, переглянуті 10.12.2026 без входу в акаунт. Доресерч (розділ 5) — 16.12.2026.
 
 ### Конкуренти (крок 04)
 
@@ -188,3 +298,16 @@
 | GV-sym | https://guavahealth.com/symptom-tracker |
 
 Решта джерел бенчмарку (Migraine Buddy, Apple Health Medications і Sharing, Guava plans і privacy, mySugr export) — у [notes/05-benchmark.md](./notes/05-benchmark.md#джерела).
+
+### Доресерч після персон (розділ 5)
+
+| Код | Джерело |
+|---|---|
+| T-rss | https://itunes.apple.com/us/rss/customerreviews/page=1/id=662170995/sortby=mostrecent/json, те саме `page=2`, `sortby=mosthelpful`, і вітрина `/ua/` `page=1` |
+| B-rss | https://itunes.apple.com/us/rss/customerreviews/page=1/id=1169136078/sortby=mostrecent/json, те саме `page=2`, і `sortby=mosthelpful` `page=1–2` |
+| K-rss | https://itunes.apple.com/us/rss/customerreviews/page=1/id=1469151284/sortby=mostrecent/json, те саме `page=2`, і `sortby=mosthelpful` `page=1` |
+| H-rss | https://itunes.apple.com/ua/rss/customerreviews/page=1/id=1536904940/sortby=mostrecent/json і `sortby=mosthelpful` |
+| H1-rss | https://itunes.apple.com/ua/rss/customerreviews/page=1/id=1439575933/sortby=mostrecent/json і `sortby=mosthelpful` |
+| GP | https://play.google.com/store/search?q=MyTherapy&c=apps (і так само Huckleberry, Kinsa, Helsi) — тексту відгуків немає |
+| RD | https://www.reddit.com/r/eczema/, r/FoodAllergies, r/Parenting, загальний пошук — заблоковано |
+| FB | https://www.facebook.com/kinsahealth, https://www.facebook.com/huckleberrycare — за логіном |

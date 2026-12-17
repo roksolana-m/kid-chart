@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kid Chart — персони і jobs</title>
+  <script src="./_nav/nav.js" data-root="./" defer></script>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f7f7f5;
+      --surface-2: #efefec;
+      --line: #e2e2de;
+      --text: #1d1f21;
+      --muted: #5f6670;
+      --accent: #2b7563;
+      --accent-2: #9a5b16;
+      --yes: #2b7563;
+      --no: #a33b3b;
+    }
+    * { box-sizing: border-box; }
+    html { background: var(--bg); }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font: 15px/1.6 ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    main { max-width: 1120px; margin: 0 auto; padding: 48px 32px 96px; overflow-wrap: anywhere; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    h1 { font-size: 34px; line-height: 1.2; margin: 0 0 8px; letter-spacing: -0.01em; }
+    h2 { font-size: 22px; margin: 64px 0 6px; padding-top: 24px; border-top: 1px solid var(--line); }
+    h2 .num { color: var(--muted); font-weight: 400; margin-right: 8px; }
+    h3 { font-size: 16px; margin: 32px 0 10px; }
+    p { margin: 0 0 12px; }
+    .lead { color: var(--muted); font-size: 16px; max-width: 760px; }
+    .muted { color: var(--muted); }
+    .small { font-size: 13px; }
+    nav.toc { display: flex; flex-wrap: wrap; gap: 8px; margin: 24px 0 0; }
+    nav.toc a { padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; color: var(--text); font-size: 13px; }
+    nav.toc a:hover { border-color: var(--accent); text-decoration: none; }
+
+    .card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; margin: 16px 0; }
+    .card.key { border-left: 3px solid var(--accent); }
+    .card.warn { border-left: 3px solid var(--accent-2); }
+    .grid { display: grid; gap: 16px; }
+    .grid-3 { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+    .grid-2 { grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
+    .grid .card { margin: 0; }
+    .card h4 { margin: 0 0 6px; font-size: 15px; }
+    .card h5 { margin: 14px 0 4px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+    .card p:last-child, .card ul:last-child { margin-bottom: 0; }
+    ul { margin: 0 0 12px; padding-left: 20px; }
+    li { margin: 4px 0; }
+
+    .persona { display: flex; flex-direction: column; }
+    .persona.primary { border: 2px solid var(--accent); background: #f1f7f5; }
+    .persona-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 4px; }
+    .pid { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: var(--muted); }
+    .persona h3 { margin: 0; font-size: 18px; }
+    blockquote { margin: 8px 0 0; padding: 10px 14px; border-left: 3px solid var(--accent); background: var(--bg); border-radius: 0 8px 8px 0; font-size: 14px; }
+    blockquote footer { margin: 4px 0 0; font-size: 12px; color: var(--muted); }
+
+    .tag { display: inline-block; font-size: 12px; line-height: 1.5; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
+    .tag.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+    .tag.data { color: var(--yes); border-color: #b9d8cf; }
+    .tag.ind { color: var(--muted); }
+    .tag.q, .tag.hyp { color: var(--accent-2); border-color: #e3cba9; background: #fbf4ea; font-weight: 600; }
+    .tag.no { color: var(--no); border-color: #e6c4c4; }
+    .q { color: var(--accent-2); font-weight: 600; }
+
+    .job { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 18px; margin: 12px 0; }
+    .job.main { border: 2px solid var(--accent); background: #f1f7f5; padding: 18px 20px; }
+    .job.hyp { border-style: dashed; border-color: #e3cba9; background: #fdfaf5; }
+    .job .stmt { font-size: 15.5px; margin: 4px 0 8px; }
+    .job.main .stmt { font-size: 18px; }
+    .job .stmt b { color: var(--accent); font-weight: 600; }
+    .job .meta { font-size: 12.5px; color: var(--muted); }
+    .job-head { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .job-head strong { font-size: 14px; }
+    .tier { margin-left: 18px; padding-left: 18px; border-left: 2px solid var(--line); }
+
+    .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; margin: 16px 0; }
+    table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+    th, td { padding: 12px 14px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+    thead th { background: var(--surface-2); font-weight: 600; font-size: 13px; position: sticky; top: 0; }
+    thead th.primary-col { background: #dcebe6; }
+    tbody tr:last-child td, tbody tr:last-child th { border-bottom: 0; }
+    tbody th { background: var(--surface); font-weight: 600; width: 210px; min-width: 180px; }
+    .matrix td { min-width: 170px; }
+    .matrix td.primary-col { background: #f4f9f7; }
+    .group { display: block; color: var(--muted); font-weight: 400; font-size: 12px; }
+    .score { display: inline-block; min-width: 26px; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; border-radius: 6px; padding: 0 6px; margin-right: 4px; }
+    .s3 { background: var(--accent); color: #fff; }
+    .s2 { background: #cfe5de; color: #1b4f42; }
+    .s1 { background: var(--surface-2); color: var(--muted); }
+    .sq { background: #fbf4ea; color: var(--accent-2); border: 1px solid #e3cba9; }
+    .src { display: block; font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .legend { display: flex; flex-wrap: wrap; gap: 10px 18px; font-size: 13px; color: var(--muted); align-items: center; }
+    footer.page { margin-top: 64px; color: var(--muted); font-size: 13px; }
+
+    @media (max-width: 640px) {
+      main { padding: 32px 18px 80px; }
+      h1 { font-size: 28px; }
+      .tier { margin-left: 4px; padding-left: 12px; }
+    }
+  </style>
+</head>
+<body>
+<main>
+
+  <header>
+    <p class="muted small">Kid Chart · персони і jobs · 16.12.2026</p>
+    <h1>Персони, jobs і JTBD-матриця</h1>
+    <p class="lead">Хто користується щоденником здоров'я дитини, що люди хочуть зробити і які jobs ідуть у ядро MVP. Зібрано з ресерчу конкурентів і 635 відгуків з App Store. Позначки показують, що підтверджено даними, а що лишається гіпотезою.</p>
+    <nav class="toc" aria-label="Зміст">
+      <a href="#legend">Позначки</a>
+      <a href="#personas">1 · Персони</a>
+      <a href="#jobs">2 · Ієрархія jobs</a>
+      <a href="#matrix">3 · JTBD-матриця</a>
+      <a href="#mvp">4 · Ядро MVP</a>
+    </nav>
+  </header>
+
+  <section id="legend">
+    <div class="card warn">
+      <h4>Як читати позначки</h4>
+      <div class="legend">
+        <span><span class="tag data">дані</span> є відгук користувача</span>
+        <span><span class="tag ind">опосередковано</span> функція продукту чи заява компанії</span>
+        <span><span class="tag q">[?]</span> джерела немає або доресерч не підтвердив</span>
+        <span><span class="tag hyp">гіпотеза</span> job без джерела, у матрицю не входить</span>
+      </div>
+      <p class="small muted" style="margin-top:12px">Текстові версії: <a href="./personas.md">personas.md</a> · <a href="./jtbd.md">jtbd.md</a> · Дані: <a href="./research/research.md">research.md</a>, розділ 5 «Доресерч після персон»</p>
+    </div>
+  </section>
+
+  <!-- ===================== 1. ПЕРСОНИ ===================== -->
+  <section id="personas">
+    <h2><span class="num">1</span>Персони</h2>
+    <p class="muted">Людей поділено за тим, як вони ведуть здоров'я дитини, а не за віком.</p>
+
+    <div class="grid grid-3">
+
+      <article class="card persona primary" id="p1">
+        <div class="persona-head">
+          <span class="pid">P1</span>
+          <span class="tag primary">primary</span>
+          <span class="tag q">[?] немає в даних</span>
+        </div>
+        <h3>Щоденне лікування</h3>
+        <p class="muted small">Щодня дає ліки за розкладом, веде хронічний стан дитини, регулярно ходить до тих самих лікарів.</p>
+
+        <h5>Контекст</h5>
+        <ul class="small">
+          <li>Серед 635 відгуків таких батьків 1 точно і 5 межово. Це може бути і прогалина ринку, і відсутність аудиторії. <span class="q">[?]</span></li>
+          <li>Відгук на MyTherapy просить такий продукт для дітей: «keep track of my kids’ meds». <span class="tag data">дані</span></li>
+        </ul>
+
+        <h5>Jobs</h5>
+        <ul class="small">
+          <li>Бути певною, що доза не загубилась і не повторилась. <span class="q">[?]</span></li>
+          <li>Обрати період, побачити зміни, відповідати лікарю. Дані є для P2–P3, для P1 <span class="q">[?]</span></li>
+          <li>Записати висип, поки він видний. <span class="q">[?]</span></li>
+        </ul>
+
+        <h5>Болі</h5>
+        <ul class="small">
+          <li>Немає продукту під щоденне лікування дитини: MyTherapy — для дорослих, Kinsa — під гостру хворобу. <span class="tag data">дані</span></li>
+          <li>Записи губляться чи змінюються: понад 50 скарг. Для P1 <span class="q">[?]</span></li>
+        </ul>
+
+        <h5>Тригери довіри</h5>
+        <ul class="small">
+          <li><strong>Заспокоює:</strong> «я все роблю правильно, нічого не пропущено». <span class="q">[?]</span> для P1</li>
+          <li><strong>Насторожує:</strong> записи зникають, неправильний статус дози. <span class="tag data">дані</span> від інших</li>
+          <li>Кольорові оцінки й поради — дані змішані. <span class="q">[?]</span></li>
+        </ul>
+
+        <h5>Цитата</h5>
+        <p class="small"><span class="q">[?]</span> Дослівного відгуку такої людини у вибірці немає.</p>
+        <p class="small muted" style="margin-top:10px">Primary — рішення брифу, а не висновок з даних. <a href="./personas.md">Чому P1 — у personas.md</a></p>
+      </article>
+
+      <article class="card persona" id="p2">
+        <div class="persona-head">
+          <span class="pid">P2</span>
+          <span class="tag">secondary</span>
+          <span class="tag data">є в даних</span>
+        </div>
+        <h3>Епізод хвороби</h3>
+        <p class="muted small">Дитина загалом здорова. Записує, коли захворіла: температура, ліки, візит.</p>
+
+        <h5>Контекст</h5>
+        <ul class="small">
+          <li>Kinsa: 17 відгуків про разову хворобу і 22 від батьків хворої дитини. <span class="tag data">дані</span></li>
+        </ul>
+
+        <h5>Jobs</h5>
+        <ul class="small">
+          <li>Записувати температуру й ліки під час хвороби. <span class="tag data">дані</span></li>
+          <li>Не загубити документи й направлення. <span class="tag data">дані</span></li>
+          <li>Відповісти лікарю із записами, а не з пам'яті. <span class="tag data">дані</span></li>
+        </ul>
+
+        <h5>Болі</h5>
+        <ul class="small">
+          <li>Реклама й фейкові «термінові» сповіщення: 18 + 4 скарги зі 100 відгуків на Helsi. <span class="tag data">дані</span></li>
+          <li>Документи зникають, направлення не друкуються. <span class="tag data">дані</span></li>
+          <li>Зайва ескалація до лікаря чи ER. <span class="tag data">дані</span></li>
+        </ul>
+
+        <h5>Тригери довіри</h5>
+        <ul class="small">
+          <li><strong>Заспокоює:</strong> впевненість, що все записано. Порад Kid Chart не дає, тож звідки саме спокій — <span class="q">[?]</span></li>
+          <li><strong>Насторожує:</strong> реклама, фейкові «термінові» сповіщення, зайва ескалація. <span class="tag data">дані</span></li>
+        </ul>
+
+        <h5>Цитата</h5>
+        <blockquote>«hand my phone to the doctor so they can see everything I documented about the sickness»
+          <footer>Kinsa, App Store US, 5★, 2025-02-20</footer>
+        </blockquote>
+      </article>
+
+      <article class="card persona" id="p3">
+        <div class="persona-head">
+          <span class="pid">P3</span>
+          <span class="tag">secondary</span>
+          <span class="tag data">є в даних</span>
+        </div>
+        <h3>Рутина малюка</h3>
+        <p class="muted small">Записує догляд за малюком за розкладом: сон, годування, вага, зріст.</p>
+
+        <h5>Контекст</h5>
+        <ul class="small">
+          <li>Найбільша видима група: Huckleberry 149 з 189, «Мій малюк» 25 з 58 відгуків. <span class="tag data">дані</span></li>
+        </ul>
+
+        <h5>Jobs</h5>
+        <ul class="small">
+          <li>Записати подію догляду одним рухом. <span class="tag ind">опосередковано</span></li>
+          <li>Бачити, що все гаразд, і не тримати деталі в голові. <span class="tag data">дані</span></li>
+          <li>Відповідати на питання лікаря фактами. <span class="tag data">дані</span></li>
+          <li>Ділитися записами з тими, хто доглядає. <span class="tag data">дані</span></li>
+        </ul>
+
+        <h5>Болі</h5>
+        <ul class="small">
+          <li>Записи губляться, змінюються, не синхронізуються: 25 скарг на Huckleberry. <span class="tag data">дані</span></li>
+          <li>Тиск усе записувати. <span class="tag data">дані</span></li>
+          <li>Немає експорту для лікаря. <span class="tag data">дані</span>, 1 відгук</li>
+        </ul>
+
+        <h5>Тригери довіри</h5>
+        <ul class="small">
+          <li><strong>Заспокоює:</strong> «я все роблю правильно»; без реклами й підписок. <span class="tag data">дані</span></li>
+          <li><strong>Насторожує:</strong> втрата записів, розсинхрон, подвійна доза. <span class="tag data">дані</span></li>
+        </ul>
+
+        <h5>Цитата</h5>
+        <blockquote>«gave me a peace of mind that I’m not doing a bad job»
+          <footer>Huckleberry, App Store US, 5★, 2026-11-08</footer>
+        </blockquote>
+      </article>
+
+    </div>
+  </section>
+
+  <!-- ===================== 2. JOBS ===================== -->
+  <section id="jobs">
+    <h2><span class="num">2</span>Ієрархія jobs</h2>
+    <p class="muted">Формат: «Коли [ситуація], я хочу [мотивація], щоб [результат]». Без назв функцій, тільки прогрес людини.</p>
+
+    <h3>Main job</h3>
+    <div class="job main">
+      <div class="job-head"><strong>Main</strong> <span class="tag data">дані: P2, P3</span> <span class="tag q">[?] P1</span></div>
+      <p class="stmt"><b>Коли</b> я веду здоров'я дитини між візитами до лікаря, <b>я хочу</b> розуміти, що змінилось за останній час, <b>щоб</b> відповідати лікарю фактами, а не з пам'яті.</p>
+      <p class="meta">«I can easily look back at the app and tell the doctor every detail» (Kinsa) · «when the pediatrician asks… I actually can give them an answer» (Huckleberry)</p>
+    </div>
+
+    <div class="tier">
+      <h3>Related jobs · шлях до main job</h3>
+
+      <div class="job">
+        <div class="job-head"><strong>R1 · Не тримати графік ліків у голові</strong> <span class="tag data">дані: P2</span> <span class="tag q">[?] P1</span></div>
+        <p class="stmt"><b>Коли</b> настає час дати дитині ліки чи вітамін, а я зайнята чимось іншим, <b>я хочу</b> бути певною, що доза не загубилась і не повторилась, <b>щоб</b> не тримати графік у голові.</p>
+      </div>
+
+      <div class="job">
+        <div class="job-head"><strong>R2 · Зафіксувати симптом, поки він є</strong> <span class="tag data">дані: P2</span> <span class="tag q">[?] P1</span></div>
+        <p class="stmt"><b>Коли</b> в дитини з'являється висип, реакція чи температура, <b>я хочу</b> зафіксувати, як це виглядає й скільки показує саме зараз, <b>щоб</b> потім бачити, як воно змінювалось.</p>
+      </div>
+
+      <div class="job">
+        <div class="job-head"><strong>R3 · Не загубити результат візиту</strong> <span class="tag data">дані: P2</span> <span class="tag q">[?] P1</span></div>
+        <p class="stmt"><b>Коли</b> я виходжу з кабінету лікаря з висновком і направленнями, <b>я хочу</b> зберегти їх разом з усією історією дитини, <b>щоб</b> потім знайти, а не шукати папірці.</p>
+      </div>
+
+      <div class="job">
+        <div class="job-head"><strong>R4 · Не забути спитати</strong> <span class="tag q">[?] 0 згадок у 635 відгуках</span></div>
+        <p class="stmt"><b>Коли</b> між візитами мене щось турбує, <b>я хочу</b> одразу це зберегти, <b>щоб</b> на прийомі спитати про все й нічого не забути.</p>
+        <p class="meta">Джерело лише еталон Guava. У брифі лишається як рішення продукту.</p>
+      </div>
+
+      <div class="job">
+        <div class="job-head"><strong>R5 · Відповісти лікарю фактами</strong> <span class="tag data">дані: P2, P3</span> <span class="tag ind">P1 опосередковано</span></div>
+        <p class="stmt"><b>Коли</b> лікар на прийомі розпитує, як була дитина, <b>я хочу</b> відповісти точно й показати, що було, <b>щоб</b> рішення спиралися на факти, а не на мою пам'ять.</p>
+      </div>
+    </div>
+
+    <div class="grid grid-2" style="margin-top:24px">
+      <div>
+        <h3>Emotional jobs</h3>
+        <div class="job">
+          <div class="job-head"><strong>E1 · Відпустити напругу</strong> <span class="tag data">дані: P3</span></div>
+          <p class="stmt"><b>Коли</b> я думаю про здоров'я дитини, <b>я хочу</b> відчувати, що все важливе вже записано, <b>щоб</b> не жити в постійній напрузі.</p>
+        </div>
+        <div class="job">
+          <div class="job-head"><strong>E2 · Переконатися, що я все роблю правильно</strong> <span class="tag data">дані: P2, P3</span></div>
+          <p class="stmt"><b>Коли</b> я хвилююсь за дитину, <b>я хочу</b> переконатися, що роблю все правильно й нічого не пропустила, <b>щоб</b> заспокоїтись.</p>
+        </div>
+        <div class="job">
+          <div class="job-head"><strong>E3 · Довіряти записам</strong> <span class="tag data">дані: понад 50 скарг</span></div>
+          <p class="stmt"><b>Коли</b> я покладаюсь на свої записи про дитину, <b>я хочу</b> бути певною, що вони не зникнуть і не зміняться самі, <b>щоб</b> не сумніватися в собі.</p>
+        </div>
+        <div class="job">
+          <div class="job-head"><strong>E4 · Не відволікатися на продажі</strong> <span class="tag data">дані: P2</span></div>
+          <p class="stmt"><b>Коли</b> я займаюсь здоров'ям дитини, <b>я хочу</b>, щоб мене не відволікали рекламою, <b>щоб</b> відчувати, що тут дбають про мене, а не продають мені.</p>
+        </div>
+      </div>
+      <div>
+        <h3>Social jobs</h3>
+        <div class="job">
+          <div class="job-head"><strong>S1 · Тримати в курсі тих, хто доглядає</strong> <span class="tag data">дані: P2, P3</span> <span class="tag no">немає у v1</span></div>
+          <p class="stmt"><b>Коли</b> за дитиною доглядає ще хтось із родини, <b>я хочу</b>, щоб усі знали, що вже дано й що відбувалось, <b>щоб</b> не було плутанини й повторів.</p>
+        </div>
+
+        <h3>Гіпотези · джерела немає</h3>
+        <div class="job hyp"><div class="job-head"><strong>H1 · Приватність</strong> <span class="tag hyp">гіпотеза</span></div><p class="stmt small">Бути певною, що ніхто чужий не побачить записів, щоб записувати все без вагань.</p></div>
+        <div class="job hyp"><div class="job-head"><strong>H2 · Виглядати підготовленою</strong> <span class="tag hyp">гіпотеза</span></div><p class="stmt small">Прийти зібраною, щоб лікар сприймав спостереження серйозно.</p></div>
+        <div class="job hyp"><div class="job-head"><strong>H3 · Одна рука</strong> <span class="tag hyp">гіпотеза</span></div><p class="stmt small">Записати подію за кілька секунд, коли дитина на руках. Це з брифу, не з ресерчу.</p></div>
+        <div class="job hyp"><div class="job-head"><strong>H4 · Знати, що побачить лікар</strong> <span class="tag hyp">гіпотеза</span></div><p class="stmt small">Знати наперед, що й у якому порядку побачить лікар.</p></div>
+        <div class="job hyp"><div class="job-head"><strong>H5 · Рідна мова</strong> <span class="tag hyp">гіпотеза</span></div><p class="stmt small">Вести записи рідною мовою. Англійську в Helsi просить 1 відгук зі 100.</p></div>
+        <div class="job hyp"><div class="job-head"><strong>H6 · Спокій без порад</strong> <span class="tag hyp">гіпотеза</span></div><p class="stmt small">Бачити, що все відмічено й нічого не пропущено, щоб заспокоїтися без чужих оцінок.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== 3. МАТРИЦЯ ===================== -->
+  <section id="matrix">
+    <h2><span class="num">3</span>JTBD-матриця</h2>
+    <p class="muted">Важливість job для персони, функція Kid Chart, яка його виконує, і чи виконують його конкуренти. Гіпотези H1–H6 у матрицю не входять.</p>
+    <div class="legend" style="margin:12px 0">
+      <span><span class="score s3">3</span> у центрі продукту для персони, є відгуки</span>
+      <span><span class="score s2">2</span> є відгуки або окрема функція</span>
+      <span><span class="score s1">1</span> лише побічно</span>
+      <span><span class="score sq">?</span> даних про персону немає</span>
+    </div>
+    <div class="card warn small">Колонка P1 майже вся <span class="q">[?]</span>: батьків дітей з хронічним станом у 635 відгуках майже немає, а MyTherapy, на який спиралися оцінки, — продукт для дорослих.</div>
+
+    <div class="table-wrap">
+      <table class="matrix">
+        <thead>
+          <tr>
+            <th>Job</th>
+            <th class="primary-col">P1 Щоденне лікування · primary</th>
+            <th>P2 Епізод хвороби</th>
+            <th>P3 Рутина малюка</th>
+            <th>Функція Kid Chart</th>
+            <th>Конкуренти</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th>Main<span class="group">Розуміти, що змінилось, щоб відповідати лікарю фактами</span></th>
+            <td class="primary-col"><span class="score sq">?</span></td>
+            <td><span class="score s2">2</span><span class="src">«look back… tell the doctor every detail» · Kinsa</span></td>
+            <td><span class="score s2">2</span><span class="src">«summary page… to recognize trends» · Huckleberry</span></td>
+            <td>Зведення за період зі стрічки подій</td>
+            <td><span class="tag">частково</span><span class="src">Зведення лише під рутину малюка (Huckleberry); під лікування — ні</span></td>
+          </tr>
+          <tr>
+            <th>R1<span class="group">Не тримати графік ліків у голові</span></th>
+            <td class="primary-col"><span class="score sq">?</span><span class="src">MyTherapy — для дорослих</span></td>
+            <td><span class="score s2">2</span><span class="src">Ліки при першій хворобі · Huckleberry; «Tap to record a dose» · Kinsa</span></td>
+            <td><span class="score s1">1</span><span class="src">Ліки лише під час хвороби</span></td>
+            <td>Ліки й вітаміни: розклад, нагадування, «дано / пропущено»</td>
+            <td><span class="tag data">так</span><span class="src">Але 17 скарг на помилки статусів у MyTherapy; у «Мій малюк» — ні</span></td>
+          </tr>
+          <tr>
+            <th>R2<span class="group">Зафіксувати симптом, поки він є</span></th>
+            <td class="primary-col"><span class="score sq">?</span></td>
+            <td><span class="score s3">3</span><span class="src">Температура в центрі Kinsa, 17 відгуків про разову хворобу</span></td>
+            <td><span class="score s2">2</span><span class="src">Фото й коментарі до подій · «Мій малюк»</span></td>
+            <td>Подія «симптом»: текст, фото, теги; температура з міні-графіком</td>
+            <td><span class="tag">частково</span><span class="src">Швидкий запис нового симптому з фото — ніхто</span></td>
+          </tr>
+          <tr>
+            <th>R3<span class="group">Не загубити результат візиту</span></th>
+            <td class="primary-col"><span class="score sq">?</span></td>
+            <td><span class="score s2">2</span><span class="src">Документи зникають, направлення не друкуються · Helsi</span></td>
+            <td><span class="score s2">2</span><span class="src">Візити й лікарі · «Мій малюк»</span></td>
+            <td>Подія «візит»: спеціаліст, висновок, призначення, фото документів</td>
+            <td><span class="tag">частково</span><span class="src">З помилками: 8 скарг на Helsi</span></td>
+          </tr>
+          <tr>
+            <th>R4<span class="group">Не забути спитати</span></th>
+            <td class="primary-col"><span class="score sq">?</span></td>
+            <td><span class="score sq">?</span><span class="src">0 згадок</span></td>
+            <td><span class="score sq">?</span><span class="src">0 згадок</span></td>
+            <td>Список питань і нотаток до візиту</td>
+            <td><span class="tag no">ні</span><span class="src">Лише еталон Guava</span></td>
+          </tr>
+          <tr>
+            <th>R5<span class="group">Відповісти лікарю фактами</span></th>
+            <td class="primary-col"><span class="score s2">2</span><span class="src">Алергозвіт для педіатра · Huckleberry, лише функція</span></td>
+            <td><span class="score s2">2</span><span class="src">«hand my phone to the doctor» · Kinsa</span></td>
+            <td><span class="score s2">2</span><span class="src">10 відгуків про відповіді педіатру · Huckleberry</span></td>
+            <td>Показати лікарю: зведення на весь екран; PDF — відкрите питання</td>
+            <td><span class="tag">частково</span><span class="src">Показ телефону, CSV, PDF; експорту в Huckleberry немає</span></td>
+          </tr>
+          <tr>
+            <th>E1<span class="group">Відпустити напругу</span></th>
+            <td class="primary-col"><span class="score sq">?</span></td>
+            <td><span class="score sq">?</span><span class="src">Лише межова згадка</span></td>
+            <td><span class="score s3">3</span><span class="src">«Mental load, lightened» + «relieved me of so much stress»</span></td>
+            <td>Нагадування + зведення</td>
+            <td><span class="tag data">так</span><span class="src">Huckleberry</span></td>
+          </tr>
+          <tr>
+            <th>E2<span class="group">Переконатися, що я все роблю правильно</span></th>
+            <td class="primary-col"><span class="score sq">?</span></td>
+            <td><span class="score s2">2</span><span class="src">«not to worry» · Kinsa</span></td>
+            <td><span class="score s2">2</span><span class="src">10 відгуків «peace of mind» · Huckleberry</span></td>
+            <td><span class="q">[?]</span> Поради заборонені брифом; чим замінити — гіпотеза H6</td>
+            <td><span class="tag data">так</span><span class="src">Через поради й прогнози. Kid Chart так не може</span></td>
+          </tr>
+          <tr>
+            <th>E3<span class="group">Довіряти записам</span></th>
+            <td class="primary-col"><span class="score sq">?</span></td>
+            <td><span class="score s2">2</span><span class="src">Документи зникають · Helsi; термометр · Kinsa</span></td>
+            <td><span class="score s2">2</span><span class="src">14 скарг на втрату й розсинхрон · Huckleberry</span></td>
+            <td><span class="q">[?]</span> Окремої функції немає; частково — експорт даних</td>
+            <td><span class="tag no">погано</span><span class="src">Понад 50 скарг у п'яти продуктах</span></td>
+          </tr>
+          <tr>
+            <th>E4<span class="group">Не відволікатися на продажі</span></th>
+            <td class="primary-col"><span class="score sq">?</span></td>
+            <td><span class="score s2">2</span><span class="src">18 скарг на рекламу зі 100 · Helsi</span></td>
+            <td><span class="score s3">3</span><span class="src">«Без підписок / покупок / реклами» на першому скріні</span></td>
+            <td>Принцип: жодної аналітики й трекерів</td>
+            <td><span class="tag">частково</span><span class="src">Так: «Мій малюк». Ні: Helsi, Kinsa</span></td>
+          </tr>
+          <tr>
+            <th>S1<span class="group">Тримати в курсі тих, хто доглядає</span></th>
+            <td class="primary-col"><span class="score sq">?</span></td>
+            <td><span class="score s2">2</span><span class="src">Спільний догляд під час хвороби · Kinsa</span></td>
+            <td><span class="score s2">2</span><span class="src">Родина й няня, скарги на розсинхрон · Huckleberry</span></td>
+            <td><span class="tag no">немає у v1</span></td>
+            <td><span class="tag data">так</span><span class="src">Huckleberry, з розсинхроном</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ===================== 4. MVP ===================== -->
+  <section id="mvp">
+    <h2><span class="num">4</span>Ядро MVP</h2>
+    <div class="card warn">
+      <p><strong>Строго під критерій «важливо для P1 і конкуренти не виконують» не підпадає жоден job</strong>: важливість майже кожного job для P1 — <span class="q">[?]</span>. Ядро нижче спирається на дані P2 і P3 та на прогалини ринку, а для P1 лишається гіпотезою.</p>
+    </div>
+
+    <div class="grid grid-3">
+      <div class="card key"><h4>1 · Main</h4><p class="small">Розуміти, що змінилось, щоб відповідати лікарю фактами. Під лікування цього не дає ніхто.</p></div>
+      <div class="card key"><h4>2 · R2</h4><p class="small">Зафіксувати симптом, поки він є. Швидкий запис нового симптому з фото не робить ніхто.</p></div>
+      <div class="card key"><h4>3 · R5</h4><p class="small">Відповісти лікарю фактами. Це головне, що батьки реально роблять із записами на прийомі.</p></div>
+    </div>
+
+    <div class="grid grid-2" style="margin-top:16px">
+      <div class="card">
+        <h4>Наскрізна вимога: E3 «довіряти записам»</h4>
+        <p class="small">Записи, які губляться чи змінюються, — найчастіша скарга в усіх п'яти продуктах. Kid Chart зберігає дані тільки на телефоні, тож без резервної копії втрата телефона означає втрату історії.</p>
+      </div>
+      <div class="card">
+        <h4>Вилучено з ядра: R4 <span class="tag q">[?]</span></h4>
+        <p class="small">«Не забути спитати»: 0 згадок у 635 відгуках. У брифі лишається як рішення продукту. Перший кандидат на перевірку в інтерв'ю.</p>
+      </div>
+    </div>
+
+    <h3>Функції-кандидати на видалення</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Функція</th><th>Чому кандидат</th><th>Що врахувати</th></tr></thead>
+        <tbody>
+          <tr><th>Теги симптомів</th><td>Жоден job і жодне джерело їх не потребує</td><td>Можуть групувати симптоми у зведенні <span class="q">[?]</span></td></tr>
+          <tr><th>Нотатка як окремий тип події</th><td>Перетинається з нотатками до візиту (R4)</td><td>Злити, а не видаляти</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="small muted">Більше не кандидати: ріст і вага (R5), експорт усіх даних і хмарна синхронізація як резервна копія (E3).</p>
+  </section>
+
+  <footer class="page">
+    Джерела й дослівні цитати: <a href="./research/research.md">research/research.md</a>, розділ 5 · Текстові версії: <a href="./personas.md">personas.md</a>, <a href="./jtbd.md">jtbd.md</a> · Критика: <a href="./research/notes/personas-review.md">personas-review.md</a>
+  </footer>
+
+</main>
+</body>
+</html>

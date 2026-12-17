@@ -27,3 +27,6 @@
 | [research/notes/05-benchmark.md](./research/notes/05-benchmark.md) | Бенчмарк виміру «Зведення змін для лікаря» |
 | [research/notes/06-patterns.md](./research/notes/06-patterns.md) | 5 UX-патернів ключової задачі і вибір для MVP |
 | [research/screens/](./research/screens/) | Скріни публічних сторінок конкурентів (`04-*.png`) |
+| [personas.md](./personas.md) | **Персони:** P1 «Щоденне лікування» (primary), P2, P3 з позначками даних і [?] |
+| [jtbd.md](./jtbd.md) | **Jobs to be Done:** main job, related, emotional і social jobs, гіпотези, JTBD-матриця, ядро MVP |
+| [personas.html](./personas.html) · [на сайті](https://roksolana-m.github.io/kid-chart/personas.html) | Персони, ієрархія jobs і матриця однією HTML-сторінкою |
