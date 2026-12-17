@@ -1,0 +1,1433 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kid Chart — сутності, екрани, навігація і flows</title>
+  <script src="./_nav/nav.js" data-root="./" defer></script>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f7f7f5;
+      --surface-2: #efefec;
+      --line: #e2e2de;
+      --text: #1d1f21;
+      --muted: #5f6670;
+      --accent: #2b7563;
+      --accent-2: #9a5b16;
+      --yes: #2b7563;
+      --no: #a33b3b;
+    }
+    * { box-sizing: border-box; }
+    html { background: var(--bg); }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font: 15px/1.6 ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    main { max-width: 1120px; margin: 0 auto; padding: 48px 32px 96px; overflow-wrap: anywhere; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    h1 { font-size: 34px; line-height: 1.2; margin: 0 0 8px; letter-spacing: -0.01em; }
+    h2 { font-size: 22px; margin: 64px 0 6px; padding-top: 24px; border-top: 1px solid var(--line); }
+    h2 .num { color: var(--muted); font-weight: 400; margin-right: 8px; }
+    h3 { font-size: 16px; margin: 32px 0 10px; }
+    p { margin: 0 0 12px; }
+    .lead { color: var(--muted); font-size: 16px; max-width: 760px; }
+    .muted { color: var(--muted); }
+    .small { font-size: 13px; }
+    nav.toc { display: flex; flex-wrap: wrap; gap: 8px; margin: 24px 0 0; }
+    nav.toc a { padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; color: var(--text); font-size: 13px; }
+    nav.toc a:hover { border-color: var(--accent); text-decoration: none; }
+
+    .card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; margin: 16px 0; }
+    .card.key { border-left: 3px solid var(--accent); }
+    .card.warn { border-left: 3px solid var(--accent-2); }
+    .grid { display: grid; gap: 16px; }
+    .grid-3 { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+    .grid-2 { grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
+    .grid .card { margin: 0; }
+    .card h4 { margin: 0 0 6px; font-size: 15px; }
+    .card h5 { margin: 14px 0 4px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+    .card p:last-child, .card ul:last-child { margin-bottom: 0; }
+    ul { margin: 0 0 12px; padding-left: 20px; }
+    li { margin: 4px 0; }
+
+    .persona { display: flex; flex-direction: column; }
+    .persona.primary { border: 2px solid var(--accent); background: #f1f7f5; }
+    .persona-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 4px; }
+    .pid { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: var(--muted); }
+    .persona h3 { margin: 0; font-size: 18px; }
+    blockquote { margin: 8px 0 0; padding: 10px 14px; border-left: 3px solid var(--accent); background: var(--bg); border-radius: 0 8px 8px 0; font-size: 14px; }
+    blockquote footer { margin: 4px 0 0; font-size: 12px; color: var(--muted); }
+
+    .tag { display: inline-block; font-size: 12px; line-height: 1.5; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
+    .tag.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+    .tag.data { color: var(--yes); border-color: #b9d8cf; }
+    .tag.ind { color: var(--muted); }
+    .tag.q, .tag.hyp { color: var(--accent-2); border-color: #e3cba9; background: #fbf4ea; font-weight: 600; }
+    .tag.no { color: var(--no); border-color: #e6c4c4; }
+    .q { color: var(--accent-2); font-weight: 600; }
+
+    .job { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 18px; margin: 12px 0; }
+    .job.main { border: 2px solid var(--accent); background: #f1f7f5; padding: 18px 20px; }
+    .job.hyp { border-style: dashed; border-color: #e3cba9; background: #fdfaf5; }
+    .job .stmt { font-size: 15.5px; margin: 4px 0 8px; }
+    .job.main .stmt { font-size: 18px; }
+    .job .stmt b { color: var(--accent); font-weight: 600; }
+    .job .meta { font-size: 12.5px; color: var(--muted); }
+    .job-head { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .job-head strong { font-size: 14px; }
+    .tier { margin-left: 18px; padding-left: 18px; border-left: 2px solid var(--line); }
+
+    .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; margin: 16px 0; }
+    table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+    th, td { padding: 12px 14px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+    thead th { background: var(--surface-2); font-weight: 600; font-size: 13px; position: sticky; top: 0; }
+    thead th.primary-col { background: #dcebe6; }
+    tbody tr:last-child td, tbody tr:last-child th { border-bottom: 0; }
+    tbody th { background: var(--surface); font-weight: 600; width: 210px; min-width: 180px; }
+    .matrix td { min-width: 170px; }
+    .matrix td.primary-col { background: #f4f9f7; }
+    .group { display: block; color: var(--muted); font-weight: 400; font-size: 12px; }
+    .score { display: inline-block; min-width: 26px; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; border-radius: 6px; padding: 0 6px; margin-right: 4px; }
+    .s3 { background: var(--accent); color: #fff; }
+    .s2 { background: #cfe5de; color: #1b4f42; }
+    .s1 { background: var(--surface-2); color: var(--muted); }
+    .sq { background: #fbf4ea; color: var(--accent-2); border: 1px solid #e3cba9; }
+    .src { display: block; font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .legend { display: flex; flex-wrap: wrap; gap: 10px 18px; font-size: 13px; color: var(--muted); align-items: center; }
+    footer.page { margin-top: 64px; color: var(--muted); font-size: 13px; }
+
+    @media (max-width: 640px) {
+      main { padding: 32px 18px 80px; }
+      h1 { font-size: 28px; }
+      .tier { margin-left: 4px; padding-left: 12px; }
+    }
+  
+    main h2 { scroll-margin-top: 16px; }
+    .part { margin-top: 72px; padding-top: 24px; border-top: 3px solid var(--accent); }
+    .part > .eyebrow { font: 600 12px/1 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--muted); letter-spacing: 0.04em; text-transform: uppercase; margin: 0 0 6px; }
+    .part > h2.part-title { border-top: 0; margin-top: 0; padding-top: 0; font-size: 28px; }
+    h4 { font-size: 14px; margin: 24px 0 8px; }
+    code { font: 12.5px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--surface-2); padding: 1px 5px; border-radius: 4px; }
+    blockquote { margin: 12px 0; }
+    hr { border: 0; border-top: 1px solid var(--line); margin: 40px 0; }
+    td, th { min-width: 90px; }
+    table.trace { font-size: 12.5px; }
+    table.trace th, table.trace td { padding: 8px 8px; min-width: 0; }
+    table.trace td { text-align: center; font-weight: 700; color: var(--accent); }
+    table.trace td:first-child { text-align: left; font-weight: 400; color: var(--text); min-width: 220px; }
+    table.trace thead th { writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 500; }
+    table.trace thead th:first-child { writing-mode: horizontal-tb; transform: none; font-family: inherit; }
+    .diagram { border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin: 16px 0; background: var(--bg); overflow-x: auto; }
+    .diagram pre.mermaid { margin: 0 auto; max-width: 820px; font-size: 0; }
+    .diagram pre.mermaid svg { height: auto; }
+    .diagram pre.mermaid:not([data-processed]) { font: 12px/1.4 ui-monospace, monospace; color: var(--muted); white-space: pre; justify-content: flex-start; }
+  </style>
+</head>
+<body>
+<main>
+
+  <header>
+    <p class="muted small">Kid Chart · інформаційна архітектура · 17.12.2026</p>
+    <h1>Сутності, екрани, навігація і flows</h1>
+    <p class="lead">З чим мама має справу (сутності та їхні статуси), які екрани з цього виростають, як між ними ходити, як проходять ключові jobs і чи кожен job має свій екран. Усе виведено з jobs і персон, а не зі структури конкурентів.</p>
+    <nav class="toc" aria-label="Зміст">
+      <a href="#сутності">1 · Сутності</a>
+      <a href="#екрани">2 · Екрани</a>
+      <a href="#навігація">3 · Навігація</a>
+      <a href="#трасування">4 · Трасування</a>
+      <a href="#flows">5 · User flows</a>
+    </nav>
+    <div class="card warn" style="margin-top:24px">
+      <h4>Звідки ця сторінка</h4>
+      <p class="small">Це HTML-версія двох текстових файлів: <a href="./sitemap.md">sitemap.md</a> (сутності, реєстр екранів, навігація, трасування) і <a href="./flows.md">flows.md</a> (user flows у Mermaid). Джерело правди — markdown-файли. Позначка <span class="q">[?]</span> означає припущення, яке ще треба перевірити.</p>
+    </div>
+  </header>
+
+  <section class="part" id="sitemap">
+    <p class="eyebrow">sitemap.md</p>
+    <h2 class="part-title">Сутності, екрани, навігація, трасування</h2>
+<p>Реєстр екранів і сутностей (див. CLAUDE.md, «Правила роботи з репо → Імена»).</p>
+<p>Спершу зібрано сутності, з них виведено екрани.</p>
+<hr>
+<h2 id="сутності">Сутності</h2>
+<p>Чернетка від 17.12.2026 · Зібрано з <a href="./jtbd.md">jtbd.md</a>, <a href="./personas.md">personas.md</a> і <a href="./research/research.md">research/research.md</a>.</p>
+<p><strong>Що тут:</strong> головні об&#39;єкти, з якими мама має справу, щоб виконати свої jobs. Екранів і навігації тут немає.</p>
+<p><strong>Позначки:</strong></p>
+<ul>
+<li><strong><span class="q">[?]</span></strong> — сутність, поле чи статус я лише припускаю: прямо їх не вимагає ні job, ні бриф.</li>
+<li>Коди jobs (Main, R1–R5, E1–E4, S1, H1–H6) ведуть у <a href="./jtbd.md">jtbd.md</a>. R4 сам має позначку <span class="q">[?]</span>: у v1 він за рішенням авторки від 17.12.2026, а не за даними.</li>
+<li>Коди джерел на кшталт [K-as] ведуть у <a href="./research/research.md#джерела">research.md, «Джерела»</a>.</li>
+</ul>
+<p><strong>Подія — спільна основа, а не окрема сутність.</strong> Симптом, Температура, Візит і Доза лягають у стрічку однаково. Спільні поля: дитина, дата й час (за замовчуванням «зараз»), коли запис створено й коли змінено. Останні два поля потрібні для E3: мама має бачити, що запис не змінився сам. Сама стрічка — це представлення записів за часом, а не сутність.</p>
+<h3 id="основний-список">Основний список</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>#</th>
+<th>Сутність</th>
+<th>Поля й частини</th>
+<th>Job, який її створює</th>
+<th>Зв&#39;язки</th>
+<th>Статуси</th>
+</tr>
+</thead><tbody><tr>
+<td>1</td>
+<td><strong>Дитина</strong></td>
+<td>Ім&#39;я · дата народження (з неї рахується вік) · фото чи аватар · ріст і вага простим полем (бриф, 4.1) · Стани (сутність 2) завжди зверху</td>
+<td>Прямо жоден job її не створює. Її вимагають усі jobs як власника записів: Main «веду здоров&#39;я дитини», R1–R5. У конкурентів: профілі родини в Kinsa [K-as], «Картки дітей» у Helsi [H-site], профіль у «Мій малюк» [H1-as]. Ріст і вага — R5: «kept track his growth stats whenever we visited the doctor» [B-rss]</td>
+<td>Корінь. Їй належать усі інші сутності, крім Резервної копії й Лікаря</td>
+<td><strong>Немає</strong></td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>Стан (алергія чи діагноз)</strong></td>
+<td>Тип: алергія чи діагноз · назва вільним текстом (наприклад, «білок коров&#39;ячого молока») · хто встановив, якщо відомо · з якої дати <span class="q">[?]</span> · примітка <span class="q">[?]</span></td>
+<td><strong>R5.</strong> Алергії й стани зверху в Medical ID [AH-mid] і у зведенні Guava [GV-sym] (research.md, 2.2). <strong>Main:</strong> перший блок зведення</td>
+<td>Належить Дитині. Перший блок Зведення. Може бути встановлений на Візиті <span class="q">[?]</span></td>
+<td><strong>активний</strong> · <strong>у минулому</strong> <span class="q">[?]</span> (наприклад, алергія минула). Бриф статусів не задає</td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>Симптом</strong></td>
+<td>Опис текстом · Фото (0 і більше) · дата й час · теги — кандидат на видалення (jtbd.md, «Висновок»), див. «Під питанням»</td>
+<td><strong>R2.</strong> «Зафіксувати, як це виглядає… щоб потім бачити, як воно змінювалось». Фото до подій у «Мій малюк» [H1-as]</td>
+<td>Належить Дитині. Містить Фото. Потрапляє в блоки Зведення «Симптоми з фото» і «Що змінилось» (нові симптоми). Як зв&#39;язати кілька записів того самого висипу в динаміку — <strong><span class="q">[?]</span></strong></td>
+<td><strong>Немає.</strong> Оцінок на кшталт «легкий / важкий» немає: бриф забороняє інтерпретацію симптомів (CLAUDE.md, розділ 5)</td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong>Температура</strong></td>
+<td>Значення в °C · дата й час · примітка <span class="q">[?]</span></td>
+<td><strong>R2:</strong> «скільки показує саме зараз». Температура в центрі Kinsa [K-as 📷], 17 відгуків [K-rss]</td>
+<td>Належить Дитині. З ряду вимірів рахується міні-графік і кількість вимірів за період у блоці «Що змінилось» (research.md, 2.2, механізм 3)</td>
+<td><strong>Немає.</strong> Позначок «норма / підвищена» немає (CLAUDE.md, розділ 5; research.md, 2.3)</td>
+</tr>
+<tr>
+<td>5</td>
+<td><strong>Фото</strong></td>
+<td>Знімок · дата зйомки · що на ньому: симптом чи документ</td>
+<td><strong>R2</strong> (як виглядає симптом) і <strong>R3</strong> (фото висновку, направлення). Документи зникають у Helsi [H-rss]</td>
+<td>Належить Симптому або Візиту, окремо не живе. Зберігається тільки в застосунку, не в галереї (CLAUDE.md, розділ 6). Потрапляє у Зведення разом з батьківським записом</td>
+<td><strong>Немає</strong></td>
+</tr>
+<tr>
+<td>6</td>
+<td><strong>Візит до лікаря</strong></td>
+<td>Дата · Лікар (сутність 12) · висновок · призначення й направлення текстом · Фото документів · <strong>наступний візит</strong>: точна дата або «приблизно через N місяців»</td>
+<td><strong>R3.</strong> «Зберегти висновок і направлення разом з усією історією». «Прийоми / Направлення / Медичні документи» в Helsi [H-as 📷]. Також <strong>Main:</strong> пресет «з останнього візиту» рахується від нього</td>
+<td>Належить Дитині й Лікарю. Містить Фото. З призначень на візиті з&#39;являються нові Ліки чи вітаміни (поле «хто призначив»). Наступний візит до того самого Лікаря створюється з минулого, коли мама записує висновок. До нього чіпляються Питання до цього Лікаря. Задає межу періоду для Зведення</td>
+<td><strong>запланований</strong> (точна чи приблизна дата, з нагадуванням) · <strong>відбувся</strong> · <strong>скасовано</strong> (нагадування вимикається; візит лишається в історії; відкриті Питання лишаються в Лікаря й чекають наступного візиту). Рішення авторки від 17.12.2026: цикл «візит → між візитами → візит», окремий для кожного Лікаря. Це не календар візитів: наступний візит виникає тільки з минулого, окремого планування немає. Статус «скасовано» — рішення авторки від 17.12.2026. Якщо візит лише переносять, мама змінює дату, і він лишається запланованим</td>
+</tr>
+<tr>
+<td>7</td>
+<td><strong>Ліки чи вітамін</strong> (курс)</td>
+<td>Назва · ліки чи вітамін · доза <strong>вільним текстом</strong> зі слів лікаря · хто призначив: Лікар (сутність 12) або «сама», для вітамінів без призначення · розклад: щодня, через день, курс до дати, <strong>за потреби</strong> (рішення авторки від 17.12.2026, наприклад жарознижувальне під час застуди) · час прийому (крім «за потреби») · дата початку й кінця · нагадування увімк. чи вимк. (крім «за потреби»)</td>
+<td><strong>R1.</strong> «Не тримати графік ліків у голові». «Tap to record a dose» у Kinsa [K-as 📷], розклад і нагадування в MyTherapy [T-as 📷]</td>
+<td>Належить Дитині. Може з&#39;явитися з Візиту. З розкладу рахуються Дози. Ліки «за потреби» створюються на ходу: мама вводить нову назву, коли вперше відмічає дозу, а далі обирає ці ліки зі списку одним дотиком. Потрапляє в блок Зведення «Поточні ліки», а нові й припинені — у «Що змінилось»</td>
+<td><strong>активний</strong> · <strong>завершений</strong> (курс дійшов дати кінця) · <strong>припинений</strong> (мама зупинила раніше) · <strong>запланований</strong> <span class="q">[?]</span> (дата початку попереду). «Mark complete or archive» у Kinsa [K-as]</td>
+</tr>
+<tr>
+<td>8</td>
+<td><strong>Доза</strong> (прийом)</td>
+<td>Ліки чи вітамін · запланований час · час відмітки, окремо від запланованого · статус</td>
+<td><strong>R1:</strong> «бути певною, що доза не загубилась і не повторилась». Подвійна доза через розсинхрон [B-rss]. «Час запису = час нагадування» — скарга на MyTherapy [T-rss]</td>
+<td>Належить Ліки чи вітаміну, через них — Дитині. Рахується з розкладу. Для ліків «за потреби» Доза не рахується наперед, а з&#39;являється, коли мама відмічає «дано» (основний випадок у P2 [K-as]). Час останньої дози видно одразу, щоб вона не повторилась (R1). Кількість доз за період потрапляє у Зведення</td>
+<td><strong>очікується</strong> (час ще не настав) · <strong>не відмічено</strong> <span class="q">[?]</span> (час настав, відмітки немає) · <strong>дано</strong> · <strong>пропущено</strong>. Для ліків «за потреби» є тільки <strong>дано</strong>. Статуси нейтральні, без червоного (CLAUDE.md, розділ 8). Мама може змінити помилкову відмітку: неправильний статус — головна скарга на MyTherapy [T-rss]</td>
+</tr>
+<tr>
+<td>9</td>
+<td><strong>Питання до візиту</strong></td>
+<td>Текст · Лікар (сутність 12) · коли додано · нотатка з відповіддю лікаря <span class="q">[?]</span></td>
+<td><strong>R4</strong> <span class="q">[?]</span>. «Одразу зберегти, щоб на прийомі спитати про все». Еталон Guava [GV-sym]. 0 згадок у 635 відгуках, у v1 за рішенням авторки</td>
+<td>Належить Дитині й Лікарю. Мама обирає Лікаря одним дотиком, коли додає питання. Питання чекає на наступний Візит до цього Лікаря, навіть якщо дата ще не відома. Додається будь-коли, зокрема під час перегляду Зведення (бриф, 4.4). Потрапляє в блок Зведення «Питання». Закривається на Візиті</td>
+<td><strong>відкрите</strong> · <strong>обговорене</strong> (відмічено на прийомі) · <strong>неактуальне</strong> <span class="q">[?]</span> (мама прибрала без візиту)</td>
+</tr>
+<tr>
+<td>10</td>
+<td><strong>Зведення за період</strong></td>
+<td>Дитина · період: від і до, швидкі пресети («з останнього візиту до [Лікаря]») · блоки в сталому порядку: Стани → поточні Ліки → Що змінилось → Симптоми з фото → Візити → Питання (research.md, 2.2) · PDF-файл</td>
+<td><strong>Main.</strong> «Розуміти, що змінилось за останній час». «The summary page has been so helpful» [B-rss]. <strong>R5:</strong> показати лікарю на весь екран або PDF-файлом</td>
+<td>Належить Дитині. Окремо не заповнюється: щоразу <strong>рахується</strong> з Станів, Симптомів, Температури, Фото, Візитів, Ліків, Доз і Питань за період. Питання у зведенні тільки до обраного Лікаря. Решта блоків за період показані повністю: застосунок не вирішує, що лікарю важливо (CLAUDE.md, розділ 5). Породжує нові Питання</td>
+<td><strong>Немає.</strong> Зведення не зберігається, а складається наново. Чи зберігати PDF-файли в застосунку — <span class="q">[?]</span></td>
+</tr>
+<tr>
+<td>11</td>
+<td><strong>Резервна копія</strong> <span class="q">[?]</span></td>
+<td>Файл з усіма даними · дата створення</td>
+<td><strong>E3.</strong> «Бути певною, що записи не зникнуть». «I lost three months worth of data trying to reinstall it» [B-rss]. Понад 50 скарг (research.md, 5.4). Експорт усіх даних (CLAUDE.md, розділ 6)</td>
+<td>Містить усіх Дітей з усім, що їм належить. Як і чи робити копію — відкрите питання брифу (розділ 12), тому <span class="q">[?]</span></td>
+<td><strong>Немає</strong> <span class="q">[?]</span>. Якщо копія буде автоматичною, з&#39;явиться стан на кшталт «остання копія 3 дні тому»</td>
+</tr>
+<tr>
+<td>12</td>
+<td><strong>Лікар</strong></td>
+<td>Спеціальність (наприклад, «дерматолог», «стоматолог») · ім&#39;я за бажанням · заклад за бажанням</td>
+<td><strong>R3, R4.</strong> «Подивитися… відвіданих лікарів неможливо» [H-rss]; списки лікарів у «Мій малюк» [H1-as]. Рішення авторки від 17.12.2026: у кожного лікаря своє коло візитів, щоб питання до дерматолога не змішувались з питаннями до стоматолога</td>
+<td>Спільний для родини: до одного педіатра можуть ходити обоє дітей. Візити, Питання й наступний візит — свої в кожної Дитини. Створюється на ходу, коли мама вперше записує візит чи питання до нового лікаря</td>
+<td><strong>Немає</strong></td>
+</tr>
+</tbody></table></div>
+<h3 id="під-питанням">Під питанням</h3>
+<p>Для цих сутностей немає job в основному списку jtbd.md, або job є, але v1 його не закриває. В основний список вони не йдуть.</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Сутність</th>
+<th>Звідки взялась</th>
+<th>Чому під питанням</th>
+<th>Статуси</th>
+</tr>
+</thead><tbody><tr>
+<td><strong>Нотатка</strong> (окремий тип події)</td>
+<td>Бриф, 4.2</td>
+<td>Власного job немає. Перетинається з Питаннями до візиту (R4). jtbd.md радить злити їх, а не видаляти</td>
+<td>Немає</td>
+</tr>
+<tr>
+<td><strong>Тег симптому</strong></td>
+<td>Бриф, 4.2</td>
+<td>Жоден job і жодне джерело його не вимагають (jtbd.md, «Висновок»). Може знадобитися, щоб пов&#39;язати записи одного висипу в динаміку (R2) — <span class="q">[?]</span></td>
+<td>Немає</td>
+</tr>
+<tr>
+<td><strong>Нагадування</strong> як окрема сутність</td>
+<td>MyTherapy: push «Confirm / Postpone» [T-as 📷]</td>
+<td>R1 закривають розклад Ліків і статуси Доз, push — лише канал. Окремою сутністю нагадування стане, якщо буде «відкласти». Чи працюють дії в web push на iOS — <span class="q">[?]</span> (research.md, розділ 3)</td>
+<td>Якщо стане сутністю: заплановане · надіслане · відкладене <span class="q">[?]</span></td>
+</tr>
+<tr>
+<td><strong>Вимір росту й ваги</strong> з історією</td>
+<td>R5: «kept track his growth stats whenever we visited the doctor» [B-rss]</td>
+<td>Бриф: «ріст і вага — просте поле» (4.1). Чи потрібна історія вимірів, а не одне значення, — <span class="q">[?]</span></td>
+<td>Немає</td>
+</tr>
+<tr>
+<td><strong>Доглядальник</strong> (тато, бабуся, няня)</td>
+<td>S1, Huckleberry [B-rss], Kinsa [K-rss]</td>
+<td>Job є, але спільний доступ — поза v1 (CLAUDE.md, розділ 4)</td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>Акаунт</strong></td>
+<td>Huckleberry, Kinsa, Helsi вимагають акаунт [B-site, K-as, H-site]</td>
+<td>Жоден job його не вимагає. Бриф: дані тільки на пристрої, без реєстрації (розділ 6; research.md, Г4)</td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>Щеплення</strong></td>
+<td>Helsi, «Мій малюк» [H-vac 📷, H1-as]</td>
+<td>Job в основному списку немає. Календар щеплень — поза v1</td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>Упаковка ліків</strong> (залишок)</td>
+<td>MyTherapy: сповіщення про низький залишок [T-as]</td>
+<td>Job немає. Облік залишку — поза v1</td>
+<td>—</td>
+</tr>
+</tbody></table></div>
+<h3 id="що-далі">Що далі</h3>
+<ul>
+<li>Статуси з колонки «Статуси» беруть наступні уроки. Назви статусів для інтерфейсу ще треба внести в <code>microcopy.md</code>.</li>
+<li>Рішення авторки від 17.12.2026: статус Візиту «запланований» (сутність 6) і розклад «за потреби» для Ліків (сутності 7 і 8).</li>
+</ul>
+<hr>
+<h2 id="екрани">Екрани</h2>
+<p>Чернетка від 17.12.2026 · Виведено з розділу «Сутності» і з jobs у <a href="./jtbd.md">jtbd.md</a>. <strong>Це реєстр екранів:</strong> вайрфрейми беруть файли звідси й нових не вигадують.</p>
+<p><strong>Як читати:</strong></p>
+<ul>
+<li><strong>Головний</strong> — перший екран, який мама бачить, коли відкриває застосунок. Входу й акаунта немає (CLAUDE.md, розділ 6), тож «після входу» означає «після відкриття».</li>
+<li><strong>Кому:</strong> P1 — primary «Щоденне лікування», P2 — secondary «Епізод хвороби» (<a href="./personas.md">personas.md</a>). P3 «Рутина малюка» не має окремих екранів: сон і годування поза v1.</li>
+<li><strong>Стани</strong> — це не окремі екрани. Порожній стан, помилка, завантаження й підтвердження дії живуть у тому самому файлі.</li>
+<li>Глибина мінімальна: один рівень груп, без вкладених екранів. Рівні додаються свідомо на кроці 03.</li>
+</ul>
+<p><strong>Чого тут немає і чому:</strong></p>
+<ul>
+<li><strong>Вибору ролі на вході немає.</strong> Роль одна: той, хто доглядає дитину. Спільний доступ (S1) — поза v1.</li>
+<li><strong>Розділів за відділами немає:</strong> застосунок не сервіс медзакладу.</li>
+<li><strong>Вибір дитини — стан</strong> головного екрана й Стрічки, а не окремий екран.</li>
+<li><strong>Вибір типу запису після «+» — стан</strong> екрана, з якого натиснули «+» (нижній аркуш), а не окремий екран. Аркуш пропонує: симптом, температура, ліки, візит, питання.</li>
+<li><strong>Окремого списку лікарів немає.</strong> Лікарі видно на «Між візитами» картками з наступним візитом, а нового лікаря мама додає, коли записує перший візит чи питання (сутність 12).</li>
+<li><strong>«Сьогодні» і «Між візитами» — два різні екрани.</strong> «Сьогодні» — головний: поточний стан і дози (він же запасний варіант нагадувань, бриф, розділ 7). «Між візитами» — коло по кожному лікарю. Рішення авторки від 17.12.2026.</li>
+<li><strong>Нотатки немає:</strong> вона під питанням у «Сутностях».</li>
+</ul>
+<div class="table-wrap"><table><thead><tr>
+<th>Група</th>
+<th>Екран</th>
+<th>Файл</th>
+<th>Job</th>
+<th>Кому</th>
+<th>Стани (не окремі екрани)</th>
+</tr>
+</thead><tbody><tr>
+<td><strong>Сьогодні</strong></td>
+<td><strong>Сьогодні</strong> · <strong>головний</strong>. Стани дитини (алергії й діагнози) зверху → дози на сьогодні з відміткою «дано / пропущено» → у день візиту картка «Сьогодні візит: [лікар]» → вхід на «Між візитами» (найближчий візит і кількість відкритих питань)</td>
+<td><code>home.html</code></td>
+<td><a href="./jtbd.md#r1-не-тримати-графік-ліків-у-голові">R1</a>, <a href="./jtbd.md#r5-відповісти-лікарю-фактами">R5</a>, <a href="./jtbd.md#e1-відпустити-напругу">E1</a>, <a href="./jtbd.md#e2-переконатися-що-я-все-роблю-правильно">E2</a></td>
+<td>P1 · P2</td>
+<td>перший запуск, ще немає дитини · немає доз на сьогодні · доза відмічена · усі дози на сьогодні відмічено · сьогодні візит · вибір дитини · аркуш «+»</td>
+</tr>
+<tr>
+<td><strong>Між візитами</strong></td>
+<td><strong>Між візитами</strong>: картка на кожного лікаря дитини — останній візит, наступний візит, відкриті питання, що змінилось з останнього візиту (коротко, факти). Дії на картці: «Зведення», «Показати лікарю». Найближчий візит першим</td>
+<td><code>visits.html</code></td>
+<td><a href="./jtbd.md#main-job">Main</a>, <a href="./jtbd.md#r4-не-забути-спитати-">R4</a>, <a href="./jtbd.md#r3-не-загубити-результат-візиту">R3</a></td>
+<td>P1 · P2</td>
+<td>ще немає лікарів · наступний візит не заплановано · немає відкритих питань · вибір дитини · аркуш «+»</td>
+</tr>
+<tr>
+<td><strong>Записи</strong></td>
+<td>Стрічка: усі записи дитини чи всіх дітей за часом</td>
+<td><code>timeline.html</code></td>
+<td><a href="./jtbd.md#main-job">Main</a>, <a href="./jtbd.md#r2-зафіксувати-симптом-поки-він-є">R2</a>, <a href="./jtbd.md#r3-не-загубити-результат-візиту">R3</a>, <a href="./jtbd.md#e3-довіряти-записам">E3</a></td>
+<td>P1 · P2</td>
+<td>порожньо · одна дитина чи всі · аркуш «+»</td>
+</tr>
+<tr>
+<td><strong>Записати, що відбувається</strong></td>
+<td>Симптом: опис, фото, перегляд серії фото того самого висипу</td>
+<td><code>symptom.html</code></td>
+<td><a href="./jtbd.md#r2-зафіксувати-симптом-поки-він-є">R2</a></td>
+<td>P1 · P2</td>
+<td>новий · перегляд · редагування · фото на весь екран · збережено · фото не відкрилось</td>
+</tr>
+<tr>
+<td></td>
+<td>Температура: новий вимір і міні-графік</td>
+<td><code>temperature.html</code></td>
+<td><a href="./jtbd.md#r2-зафіксувати-симптом-поки-він-є">R2</a></td>
+<td>P2 (P1 рідше)</td>
+<td>новий · перегляд · перший вимір, графіка ще немає · збережено</td>
+</tr>
+<tr>
+<td><strong>Ліки</strong></td>
+<td>Дати ліки: обрати ліки зі списку дитини чи ввести нові «за потреби» і відмітити «дано». Видно, коли давали востаннє</td>
+<td><code>dose.html</code></td>
+<td><a href="./jtbd.md#r1-не-тримати-графік-ліків-у-голові">R1</a></td>
+<td>P2 · P1</td>
+<td>список порожній · нові ліки «за потреби» · дано</td>
+</tr>
+<tr>
+<td></td>
+<td>Ліки й вітаміни дитини: активні, «за потреби», завершені й припинені</td>
+<td><code>meds.html</code></td>
+<td><a href="./jtbd.md#r1-не-тримати-графік-ліків-у-голові">R1</a></td>
+<td>P1</td>
+<td>порожньо · фільтр за статусом</td>
+</tr>
+<tr>
+<td></td>
+<td>Ліки чи вітамін: курс (доза текстом, хто призначив, розклад, нагадування) та історія доз</td>
+<td><code>med.html</code></td>
+<td><a href="./jtbd.md#r1-не-тримати-графік-ліків-у-голові">R1</a>, <a href="./jtbd.md#e3-довіряти-записам">E3</a>, <a href="./jtbd.md#e2-переконатися-що-я-все-роблю-правильно">E2</a></td>
+<td>P1</td>
+<td>новий · перегляд · редагування · завершений · припинений · нагадування не працюють (iOS без «Додати на екран»)</td>
+</tr>
+<tr>
+<td><strong>Візити й лікарі</strong></td>
+<td>Візит: висновок, призначення, фото документів, наступний візит. На прийомі — відмітка питань</td>
+<td><code>visit.html</code></td>
+<td><a href="./jtbd.md#r3-не-загубити-результат-візиту">R3</a>, <a href="./jtbd.md#r4-не-забути-спитати-">R4</a></td>
+<td>P1 · P2</td>
+<td>запланований · на прийомі (питання відмічаються) · відбувся · скасовано · збережено</td>
+</tr>
+<tr>
+<td></td>
+<td>Лікар: візити дитини до нього, наступний візит, відкриті питання</td>
+<td><code>doctor.html</code></td>
+<td><a href="./jtbd.md#r3-не-загубити-результат-візиту">R3</a>, <a href="./jtbd.md#r4-не-забути-спитати-">R4</a>, <a href="./jtbd.md#main-job">Main</a></td>
+<td>P1</td>
+<td>новий лікар · немає візитів · немає питань · наступний візит не заплановано</td>
+</tr>
+<tr>
+<td></td>
+<td>Питання до візиту: текст і до якого лікаря</td>
+<td><code>question.html</code></td>
+<td><a href="./jtbd.md#r4-не-забути-спитати-">R4</a></td>
+<td>P1</td>
+<td>нове · редагування · обговорене · неактуальне · збережено</td>
+</tr>
+<tr>
+<td><strong>Що змінилось</strong></td>
+<td>Зведення за період: пресети («з останнього візиту до [лікаря]»), блоки в сталому порядку</td>
+<td><code>summary.html</code></td>
+<td><a href="./jtbd.md#main-job">Main</a>, <a href="./jtbd.md#r5-відповісти-лікарю-фактами">R5</a>, <a href="./jtbd.md#r4-не-забути-спитати-">R4</a></td>
+<td>P1 · P2</td>
+<td>за період нічого немає · показати лікарю (на весь екран, великий шрифт) · PDF зберігається · PDF збережено · додати питання з блоку</td>
+</tr>
+<tr>
+<td><strong>Дитина</strong></td>
+<td>Профіль дитини: ім&#39;я, вік, фото, ріст і вага, стани (алергії й діагнози)</td>
+<td><code>child.html</code></td>
+<td><a href="./jtbd.md#r5-відповісти-лікарю-фактами">R5</a>, <a href="./jtbd.md#main-job">Main</a></td>
+<td>P1 · P2</td>
+<td>нова дитина · перегляд · редагування · станів немає · стан у минулому</td>
+</tr>
+<tr>
+<td><strong>Мої дані</strong></td>
+<td>Мої дані: де лежать дані, резервна копія й експорт, синхронізація (вимкнена), видалення всього, «без реклами, аналітики й трекерів»</td>
+<td><code>data.html</code></td>
+<td><a href="./jtbd.md#e3-довіряти-записам">E3</a>, <a href="./jtbd.md#e4-не-відволікатися-на-продажі">E4</a> · H1 <span class="q">[?]</span></td>
+<td>P1 · P2</td>
+<td>копії ще не було · копію збережено · підтвердження видалення · синхронізація вимкнена чи увімкнена</td>
+</tr>
+<tr>
+<td></td>
+<td>Додати на екран: покрокова інструкція, щоб на iPhone доходили нагадування</td>
+<td><code>install.html</code></td>
+<td><a href="./jtbd.md#r1-не-тримати-графік-ліків-у-голові">R1</a></td>
+<td>P1</td>
+<td>iPhone · Android · уже додано</td>
+</tr>
+</tbody></table></div>
+<p><strong>Сироти:</strong> екранів-сиріт немає, jobs-сироти й рішення щодо них — у розділі «Трасування».</p>
+<p><strong>Primary і secondary коротко:</strong></p>
+<ul>
+<li><strong>Тільки чи переважно P1:</strong> <code>meds.html</code>, <code>med.html</code>, <code>doctor.html</code>, <code>question.html</code>, <code>install.html</code>. Це щоденні курси й цикл «візит → між візитами → візит» до тих самих лікарів.</li>
+<li><strong>Переважно P2:</strong> <code>temperature.html</code>, <code>dose.html</code>. Це застуда й ліки «за потреби».</li>
+<li><strong>Обом:</strong> <code>home.html</code>, <code>visits.html</code>, <code>timeline.html</code>, <code>symptom.html</code>, <code>visit.html</code>, <code>summary.html</code>, <code>child.html</code>, <code>data.html</code>.</li>
+</ul>
+<p><strong>Метрики брифу (розділ 11) на цій структурі:</strong></p>
+<ul>
+<li>Запис події: «+» (аркуш) → тип → форма — 3 дотики, якщо зберігати з значеннями за замовчуванням.</li>
+<li>Від головного екрана до зведення: «Між візитами» → «Зведення» на картці лікаря — 2 дотики, у межі брифу (≤ 2). У день візиту — 1 дотик з картки «Сьогодні візит».</li>
+</ul>
+<hr>
+<h2 id="навігація">Навігація</h2>
+<p>Чернетка від 17.12.2026 · Спирається на реєстр «Екрани» вище. Нових екранів не додано.</p>
+<p><strong>Головна ширина — телефон.</strong> Бриф: mobile-first PWA, далі адаптив до десктопа (CLAUDE.md, розділ 7). Тому модель спершу будується під таб-бар і одну руку (розділ 8), а сайдбар на десктопі повторює ті самі пункти.</p>
+<h3 id="1-глобальна-навігація">1. Глобальна навігація</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>#</th>
+<th>Пункт</th>
+<th>Куди веде</th>
+<th>Job за пунктом</th>
+<th>Чому глобальний</th>
+</tr>
+</thead><tbody><tr>
+<td>1</td>
+<td><strong>Сьогодні</strong></td>
+<td><code>home.html</code> · група «Сьогодні»</td>
+<td><a href="./jtbd.md#r1-не-тримати-графік-ліків-у-голові">R1</a> — дози на сьогодні; <a href="./jtbd.md#r5-відповісти-лікарю-фактами">R5</a> — алергії й діагнози завжди згори</td>
+<td>Перший екран. P1 щодня відмічає тут дози й бачить поточний стан дитини</td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>Між візитами</strong></td>
+<td><code>visits.html</code> · група «Між візитами»</td>
+<td><a href="./jtbd.md#main-job">Main</a> — що змінилось з останнього візиту; <a href="./jtbd.md#r4-не-забути-спитати-">R4</a> — відкриті питання до кожного лікаря; <a href="./jtbd.md#r5-відповісти-лікарю-фактами">R5</a> — зведення й «Показати лікарю» з картки</td>
+<td>Коло «візит → між візитами → візит» по кожному лікарю. Звідси за 1 дотик зведення і за 1 дотик показ лікарю</td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>＋ Записати</strong> (дія, по центру таб-бару)</td>
+<td>аркуш вибору типу → група «Записати, що відбувається», а також <code>dose.html</code>, <code>visit.html</code>, <code>question.html</code></td>
+<td><a href="./jtbd.md#r2-зафіксувати-симптом-поки-він-є">R2</a>, <a href="./jtbd.md#r1-не-тримати-графік-ліків-у-голові">R1</a>, <a href="./jtbd.md#r3-не-загубити-результат-візиту">R3</a>, <a href="./jtbd.md#r4-не-забути-спитати-">R4</a></td>
+<td>Ключова задача брифу: запис за 2–3 дотики з будь-якого екрана, у зоні великого пальця (розділи 1 і 8). Це дія, а не розділ: пункт не підсвічується як «поточний»</td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong>Ліки</strong></td>
+<td><code>meds.html</code> · група «Ліки»</td>
+<td><a href="./jtbd.md#r1-не-тримати-графік-ліків-у-голові">R1</a> — курси, розклад, нагадування, історія доз</td>
+<td>P1 веде кілька курсів одночасно (емолієнт, антигістамінний). Перевірити «чи давали вже» треба швидко, не тільки сьогодні</td>
+</tr>
+<tr>
+<td>5</td>
+<td><strong>Записи</strong></td>
+<td><code>timeline.html</code> · група «Записи»</td>
+<td><a href="./jtbd.md#r3-не-загубити-результат-візиту">R3</a> — знайти висновок минулого візиту; <a href="./jtbd.md#r2-зафіксувати-симптом-поки-він-є">R2</a> — подивитися, як змінювався висип; <a href="./jtbd.md#e3-довіряти-записам">E3</a> — переконатися, що записи на місці</td>
+<td>Єдиний шлях до будь-якого старого запису: головна показує лише період з останнього візиту</td>
+</tr>
+</tbody></table></div>
+<p><strong>Чого немає в глобальній навігації:</strong></p>
+<ul>
+<li><strong>Зведення.</strong> Воно відкривається з картки лікаря на «Між візитами», з картки «Сьогодні візит» і з <code>doctor.html</code>. Зведення завжди про конкретного лікаря й період, тож вхід через лікаря нічого не коштує: 2 дотики з головного екрана, як і раніше.</li>
+<li><strong>Профілю дитини й налаштувань.</strong> Змінюються рідко, див. «Глибокі» нижче.</li>
+</ul>
+<p><strong>Телефон:</strong> таб-бар унизу, 5 пунктів: Сьогодні · Між візитами · ＋ · Ліки · Записи. «＋» по центру. Цілі ≥ 44×44 px, підписи під іконками (розділ 8).
+<strong>Десктоп:</strong> сайдбар зліва: перемикач дитини згори → «＋ Записати» кнопкою → Сьогодні, Між візитами, Ліки, Записи → унизу «Мої дані».</p>
+<h3 id="2-глибина-до-main-job">2. Глибина до main job</h3>
+<p><strong>Main job:</strong> «розуміти, що змінилось за останній час, щоб відповідати лікарю фактами» (<a href="./jtbd.md#main-job">jtbd.md</a>).</p>
+<p><strong>Обставини P1</strong> (<a href="./personas.md">personas.md</a>, CLAUDE.md, розділ 2): дитина з хронічним станом, щоденні курси, регулярні візити до тих самих спеціалістів. Найчастіше — на ходу, однією рукою, з дитиною на руках. Найгостріший момент — у кабінеті лікаря: Олена з Соломією на руках, алерголог питає «як було з минулого разу?».</p>
+<p><strong>Чи частий і короткий main job для P1:</strong> регулярний, але не щоденний. Короткий варіант (глянути) — так, тому ціль для нього <strong>0–1 клік</strong>. Повний варіант (показати лікарю) — раз на візит, межа 3.</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Сценарій P1</th>
+<th>Шлях</th>
+<th>Кліків</th>
+</tr>
+</thead><tbody><tr>
+<td>Глянути, що змінилось з останнього візиту</td>
+<td>Сьогодні → «Між візитами»</td>
+<td><strong>1</strong></td>
+</tr>
+<tr>
+<td>Відкрити повне зведення до найближчого візиту</td>
+<td>Сьогодні → «Між візитами» → «Зведення» на першій картці (найближчий візит)</td>
+<td><strong>2</strong></td>
+</tr>
+<tr>
+<td>Показати зведення алергологу в кабінеті</td>
+<td>Сьогодні → «Між візитами» → «Показати лікарю» на картці алерголога</td>
+<td><strong>2</strong></td>
+</tr>
+<tr>
+<td>Те саме в день візиту</td>
+<td>Сьогодні → «Показати зведення» на картці «Сьогодні візит»</td>
+<td><strong>1</strong></td>
+</tr>
+<tr>
+<td>Те саме, але відкрита не та дитина (Марко)</td>
+<td>Сьогодні → аватар Соломії в перемикачі → «Між візитами» → «Показати лікарю»</td>
+<td><strong>3</strong></td>
+</tr>
+<tr>
+<td>Зведення до іншого лікаря, ніж найближчий</td>
+<td>Сьогодні → «Між візитами» → картка дерматолога → «Зведення»</td>
+<td><strong>2</strong></td>
+</tr>
+</tbody></table></div>
+<p><strong>Підсумок: до main job 1 клік з головного екрана, щоб глянути, і 2, щоб показати лікарю. У день візиту — 1. Найгірший випадок — 3, у межі.</strong></p>
+<p><strong>Що змінено в структурі, щоб тримати межу:</strong></p>
+<ul>
+<li><strong>«Сьогодні» і «Між візитами» розділені</strong> (рішення авторки від 17.12.2026). «Сьогодні» — про поточний стан і дози, «Між візитами» — про коло по лікарях. «Між візитами» зайняло в таб-барі місце «Зведення», а зведення відкривається з картки лікаря. Ціна — «глянути, що змінилось» тепер 1 дотик, а не 0.</li>
+<li><strong>На картці лікаря одразу є «Показати лікарю».</strong> Без цього в кабінеті був би зайвий дотик на зведення.</li>
+<li><strong>Найближчий візит — перша картка.</strong> Тоді в кабінеті не треба шукати лікаря.</li>
+<li><strong>Перемикач дитини — аватари, видимі одразу,</strong> а не випадний список. Дітей зазвичай 1–3, тож вибір — 1 дотик, а не 2.</li>
+<li><strong>У день візиту</strong> на «Сьогодні» з&#39;являється картка «Сьогодні візит: алерголог» з дією «Показати зведення». Це стан <code>home.html</code>, не новий екран.</li>
+</ul>
+<p>Для порівняння, щоденний job P1 <a href="./jtbd.md#r1-не-тримати-графік-ліків-у-голові">R1</a> (відмітити дозу) — <strong>1 дотик</strong> на «Сьогодні».</p>
+<h3 id="3-типи-екранів">3. Типи екранів</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Тип</th>
+<th>Екрани</th>
+<th>Як туди потрапляють</th>
+</tr>
+</thead><tbody><tr>
+<td><strong>Глобальний</strong> — видно завжди</td>
+<td><code>home.html</code> · <code>visits.html</code> · <code>meds.html</code> · <code>timeline.html</code> · дія «＋»</td>
+<td>Таб-бар на телефоні, сайдбар на десктопі</td>
+</tr>
+<tr>
+<td><strong>Контекстний</strong> — з&#39;являється у flow</td>
+<td><code>symptom.html</code> · <code>temperature.html</code> · <code>dose.html</code> · <code>visit.html</code> · <code>question.html</code></td>
+<td>Після «＋» → тип запису, або з картки запису в Записах</td>
+</tr>
+<tr>
+<td></td>
+<td><code>med.html</code></td>
+<td>З Ліків (курс) чи з дози на «Сьогодні»</td>
+</tr>
+<tr>
+<td></td>
+<td><code>doctor.html</code></td>
+<td>З картки лікаря на «Між візитами», з візиту в Записах, з пресету у Зведенні</td>
+</tr>
+<tr>
+<td></td>
+<td><code>summary.html</code></td>
+<td>З картки лікаря на «Між візитами», з картки «Сьогодні візит» на «Сьогодні», з <code>doctor.html</code></td>
+</tr>
+<tr>
+<td><strong>Глибокий</strong> — рідкісні дії</td>
+<td><code>child.html</code></td>
+<td>Довгий дотик чи «⋯» на аватарі в перемикачі; «Додати дитину» в перемикачі. Стани дитини видно й так, згори «Сьогодні»</td>
+</tr>
+<tr>
+<td></td>
+<td><code>data.html</code></td>
+<td>Меню «⋯» у шапці «Сьогодні» на телефоні, низ сайдбару на десктопі</td>
+</tr>
+<tr>
+<td></td>
+<td><code>install.html</code></td>
+<td>Глибокий, але з контекстним входом: банер на «Сьогодні» при першому запуску на iPhone і стан <code>med.html</code> «нагадування не працюють»</td>
+</tr>
+</tbody></table></div>
+<h3 id="перемикач">Перемикач</h3>
+<p><strong>Потрібен один — перемикач Дитини.</strong> Дитина — єдина сутність, яку мама веде в кількох екземплярах і в межах якої живе все інше (сутність 1): Соломія й Марко мають окремі ліки, візити, зведення.</p>
+<ul>
+<li><strong>Де:</strong> у шапці глобальних екранів (<code>home.html</code>, <code>timeline.html</code>, <code>meds.html</code>, <code>summary.html</code>) на телефоні; угорі сайдбару на десктопі. На контекстних екранах його немає: там дитина вже обрана, і її ім&#39;я видно в заголовку.</li>
+<li><strong>Вигляд:</strong> аватари всіх дітей у ряд, обраний виділено. З однією дитиною перемикач ховається, лишається тільки ім&#39;я.</li>
+<li><strong>Пам&#39;ять:</strong> застосунок відкривається на дитині, яку обрали востаннє. «＋» записує на поточну дитину (бриф, розділ 8: «поточна дитина за замовчуванням»).</li>
+<li><strong>«Усі діти»</strong> є тільки в Записах (бриф, 4.2: «спільна стрічка»). У Зведенні й Ліках його немає: зведення завжди про одну дитину.</li>
+</ul>
+<p><strong>Чому інші сутності без перемикача:</strong></p>
+<ul>
+<li><strong>Лікар</strong> теж має кілька екземплярів, але він обирається один раз усередині Зведення (пресет) чи в картці візиту. Це локальний фільтр, а не глобальний перемикач: решта екранів від лікаря не залежить.</li>
+<li><strong>Ліки чи вітамін, Візит, Питання</strong> — списки в межах дитини, а не контекст, у якому працює весь застосунок.</li>
+</ul>
+<hr>
+<h2 id="трасування">Трасування</h2>
+<p>Чернетка від 17.12.2026 · Рядки — усі jobs з основного списку <a href="./jtbd.md">jtbd.md</a>: main, related, emotional, social. Колонки — усі 15 екранів з розділу «Екрани».</p>
+<p><strong>«x»</strong> стоїть, якщо екран реально бере участь у закритті job: job закривається на ньому або проходить через нього у flow (<a href="#flows">flows.md</a>). Якщо екран лише постачає дані, наприклад запис симптому для зведення, позначки немає.</p>
+<p><strong>Гіпотези H1–H6 у матрицю не входять:</strong> jtbd.md тримає їх поза основним списком, доки їх не перевірено.</p>
+<p><strong>Колонки — файли без <code>.html</code>:</strong> <code>home</code> Сьогодні · <code>visits</code> Між візитами · <code>timeline</code> Стрічка · <code>symptom</code> Симптом · <code>temperature</code> Температура · <code>dose</code> Дати ліки · <code>meds</code> Ліки й вітаміни дитини · <code>med</code> Ліки чи вітамін · <code>visit</code> Візит · <code>doctor</code> Лікар · <code>question</code> Питання до візиту · <code>summary</code> Зведення за період · <code>child</code> Профіль дитини · <code>data</code> Мої дані · <code>install</code> Додати на екран.</p>
+<h3 id="матриця-до-виправлень">Матриця до виправлень</h3>
+<div class="table-wrap"><table class="trace"><thead><tr>
+<th>Job</th>
+<th>home</th>
+<th>visits</th>
+<th>timeline</th>
+<th>symptom</th>
+<th>temperature</th>
+<th>dose</th>
+<th>meds</th>
+<th>med</th>
+<th>visit</th>
+<th>doctor</th>
+<th>question</th>
+<th>summary</th>
+<th>child</th>
+<th>data</th>
+<th>install</th>
+</tr>
+</thead><tbody><tr>
+<td><a href="./jtbd.md#main-job">Main</a>. Розуміти, що змінилось</td>
+<td>x</td>
+<td>x</td>
+<td>x</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>x</td>
+<td></td>
+<td>x</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><a href="./jtbd.md#r1-не-тримати-графік-ліків-у-голові">R1</a>. Графік ліків не в голові</td>
+<td>x</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>x</td>
+<td>x</td>
+<td>x</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>x</td>
+</tr>
+<tr>
+<td><a href="./jtbd.md#r2-зафіксувати-симптом-поки-він-є">R2</a>. Зафіксувати симптом</td>
+<td></td>
+<td></td>
+<td>x</td>
+<td>x</td>
+<td>x</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><a href="./jtbd.md#r3-не-загубити-результат-візиту">R3</a>. Не загубити результат візиту</td>
+<td>x</td>
+<td>x</td>
+<td>x</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>x</td>
+<td>x</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><a href="./jtbd.md#r4-не-забути-спитати-">R4</a>. Не забути спитати <span class="q">[?]</span></td>
+<td></td>
+<td>x</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>x</td>
+<td>x</td>
+<td>x</td>
+<td>x</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><a href="./jtbd.md#r5-відповісти-лікарю-фактами">R5</a>. Відповісти лікарю фактами</td>
+<td>x</td>
+<td>x</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>x</td>
+<td>x</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><a href="./jtbd.md#e1-відпустити-напругу">E1</a>. Відпустити напругу</td>
+<td>x</td>
+<td>x</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><a href="./jtbd.md#e2-переконатися-що-я-все-роблю-правильно">E2</a>. Переконатися, що все роблю правильно</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><a href="./jtbd.md#e3-довіряти-записам">E3</a>. Довіряти записам</td>
+<td></td>
+<td></td>
+<td>x</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>x</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>x</td>
+<td></td>
+</tr>
+<tr>
+<td><a href="./jtbd.md#e4-не-відволікатися-на-продажі">E4</a>. Не відволікатися на продажі</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><a href="./jtbd.md#s1-тримати-в-курсі-тих-хто-доглядає">S1</a>. Тримати в курсі тих, хто доглядає</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody></table></div>
+<p><strong>Чому саме ці клітинки:</strong></p>
+<ul>
+<li><strong>Main:</strong> <code>home</code> — картка «Сьогодні візит» веде у зведення за 1 дотик; <code>visits</code> — «що змінилось» на картці лікаря; <code>timeline</code> — пошук поза періодом, коли лікар питає про давніше; <code>doctor</code> — вхід у зведення до конкретного лікаря; <code>summary</code> — сам job.</li>
+<li><strong>R1:</strong> <code>home</code> — дози на сьогодні; <code>dose</code> — ліки «за потреби» й час останньої дози; <code>meds</code> і <code>med</code> — курси й розклад; <code>install</code> — без нього на iPhone не доходять нагадування.</li>
+<li><strong>R5:</strong> <code>child</code> — алергії й діагнози, перший блок зведення, і ріст з вагою для лікаря.</li>
+<li><strong>E3:</strong> <code>timeline</code> — видно, що записи на місці; <code>med</code> — історія доз і виправлення помилкової відмітки; <code>data</code> — резервна копія.</li>
+</ul>
+<h3 id="екрани-сироти">Екрани-сироти</h3>
+<p><strong>Немає.</strong> У кожній колонці є хоча б одна позначка.</p>
+<p><strong>Під ризиком:</strong> <code>question.html</code> тримається тільки на R4, а R4 має позначку <span class="q">[?]</span> (0 згадок у 635 відгуках). Якщо інтерв&#39;ю з P1 не підтвердять R4, екран стане сиротою. Тоді дія — <strong>прив&#39;язати до наявного екрана</strong>: питання стають полем на картці лікаря в <code>visits.html</code> і в <code>doctor.html</code>.</p>
+<h3 id="jobs-сироти">Jobs-сироти</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Job</th>
+<th>Чому порожній рядок</th>
+<th>Дія</th>
+<th>Що саме</th>
+</tr>
+</thead><tbody><tr>
+<td><a href="./jtbd.md#e2-переконатися-що-я-все-роблю-правильно">E2</a>. Переконатися, що все роблю правильно</td>
+<td>У конкурентів спокій дають поради й прогнози, а Kid Chart їх не дає (бриф, розділ 5). Жоден екран не показує мамі, що нічого не пропущено</td>
+<td><strong>Прив&#39;язати до наявного екрана</strong></td>
+<td><code>home.html</code>: нейтральний стан «усі дози на сьогодні відмічено», без оцінок і похвали. <code>med.html</code>: в історії доз видно, що за курс нічого не пропущено. Це гіпотеза H6 <span class="q">[?]</span>: перевірити, чи такий факт заспокоює без порад</td>
+</tr>
+<tr>
+<td><a href="./jtbd.md#e4-не-відволікатися-на-продажі">E4</a>. Не відволікатися на продажі</td>
+<td>Job закривається відсутністю реклами, а не екраном. Але ніде не сказано, що її немає, тож мама цього не бачить</td>
+<td><strong>Прив&#39;язати до наявного екрана</strong></td>
+<td><code>data.html</code>: рядок «без реклами, аналітики й трекерів» поруч із «дані тільки на цьому телефоні» (бриф, розділ 6). Сам принцип діє на всіх екранах: жодних промо-сповіщень</td>
+</tr>
+<tr>
+<td><a href="./jtbd.md#s1-тримати-в-курсі-тих-хто-доглядає">S1</a>. Тримати в курсі тих, хто доглядає</td>
+<td>Спільний доступ — поза v1 (бриф, розділ 4)</td>
+<td><strong>Відкласти в backlog</strong></td>
+<td>Рядок лишається порожнім свідомо. Коли спільний доступ увійде в обсяг, перші кандидати — <code>home.html</code> (хто дав дозу) і <code>data.html</code> (кого запрошено). Ризик подвійної дози через розсинхрон [B-rss] у v1 нікому не передається: веде одна людина на одному телефоні</td>
+</tr>
+</tbody></table></div>
+<h3 id="матриця-після-виправлень">Матриця після виправлень</h3>
+<p>Змінились тільки рядки jobs-сиріт. Решта рядків — як вище. Ці зміни вже внесено в таблицю «Екрани» (колонки «Job» і «Стани»).</p>
+<div class="table-wrap"><table class="trace"><thead><tr>
+<th>Job</th>
+<th>home</th>
+<th>visits</th>
+<th>timeline</th>
+<th>symptom</th>
+<th>temperature</th>
+<th>dose</th>
+<th>meds</th>
+<th>med</th>
+<th>visit</th>
+<th>doctor</th>
+<th>question</th>
+<th>summary</th>
+<th>child</th>
+<th>data</th>
+<th>install</th>
+</tr>
+</thead><tbody><tr>
+<td><a href="./jtbd.md#e2-переконатися-що-я-все-роблю-правильно">E2</a>. Переконатися, що все роблю правильно</td>
+<td>x</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>x</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><a href="./jtbd.md#e4-не-відволікатися-на-продажі">E4</a>. Не відволікатися на продажі</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>x</td>
+<td></td>
+</tr>
+<tr>
+<td><a href="./jtbd.md#s1-тримати-в-курсі-тих-хто-доглядає">S1</a>. Тримати в курсі тих, хто доглядає</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody></table></div>
+<p><strong>Підсумок:</strong> порожніх колонок 0. Порожніх рядків 1 — S1, свідомо відкладений у backlog, бо спільний доступ поза v1.</p>
+
+  </section>
+
+  <section class="part" id="flows">
+    <p class="eyebrow">flows.md</p>
+    <h2 class="part-title">User flows</h2>
+<p>Чернетка від 17.12.2026 · Екрани взято з реєстру <a href="#sitemap">sitemap.md</a>, розділ «Екрани». Jobs з <a href="./jtbd.md">jtbd.md</a>, персону з <a href="./personas.md">personas.md</a>.</p>
+<h3 id="як-читати-діаграми">Як читати діаграми</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Форма</th>
+<th>Що означає</th>
+</tr>
+</thead><tbody><tr>
+<td><code>[Екран]</code> прямокутник</td>
+<td>Екран з реєстру sitemap.md. Нових екранів немає</td>
+</tr>
+<tr>
+<td><code>{Питання?}</code> ромб</td>
+<td>Розвилка: дані можуть не прийти, введення може бути хибним, дія може не пройти</td>
+</tr>
+<tr>
+<td><code>(Стан)</code> заокруглений</td>
+<td>Стан екрана: empty, error, loading, підтвердження, аркуш, режим</td>
+</tr>
+<tr>
+<td><code>([Подія])</code> овал</td>
+<td>Подія поза екранами: обставини, сповіщення, системна камера, а також кінці flow</td>
+</tr>
+</tbody></table></div>
+<p><strong>Кольори:</strong> зелений — успіх, сірий пунктир — тупик, бежевий — empty, теракотовий — error, блакитний — loading.</p>
+<p><strong>Персона:</strong> P1 «Щоденне лікування», primary. Демо-дані: Олена, Соломія (4 роки, атопічний дерматит і харчова алергія), алерголог і дерматолог (CLAUDE.md, розділ 10).</p>
+<h3 id="чому-ці-related-jobs">Чому ці related jobs</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Job</th>
+<th>Чому обрано</th>
+</tr>
+</thead><tbody><tr>
+<td><a href="./jtbd.md#r1-не-тримати-графік-ліків-у-голові">R1. Не тримати графік ліків у голові</a></td>
+<td><strong>Найчастіший</strong> для P1: дози щодня, кілька курсів одночасно. <strong>Найризикованіший:</strong> подвійна доза через розсинхрон [B-rss] і неправильний статус дози — головна скарга на MyTherapy [T-rss]. До того ж нагадування на iPhone залежать від «Додати на екран»</td>
+</tr>
+<tr>
+<td><a href="./jtbd.md#r2-зафіксувати-симптом-поки-він-є">R2. Зафіксувати симптом, поки він є</a></td>
+<td><strong>Ядро MVP</strong> (jtbd.md, «Висновок») і ключова задача брифу: запис за ≤ 3 дотики однією рукою. <strong>Ризик:</strong> камера, місце на телефоні, запис не на ту дитину. Без цих записів main job нема з чого скласти</td>
+</tr>
+<tr>
+<td><a href="./jtbd.md#r3-не-загубити-результат-візиту">R3. Не загубити результат візиту</a></td>
+<td><strong>Ризик втрати:</strong> документи, що зникають, — одна з найчастіших скарг (Helsi, research.md, 5.4). Цей flow <strong>замикає коло</strong> main job: з візиту з&#39;являються наступний візит, закриті питання й межа періоду для наступного зведення</td>
+</tr>
+</tbody></table></div>
+<p><strong>Не обрано:</strong> R4 «Не забути спитати» має позначку <span class="q">[?]</span> і 0 згадок у відгуках. Його ключовий крок (додати питання під час перегляду зведення) є у flow main job. R5 «Відповісти лікарю фактами» — частина того самого flow: кінець «Показати лікарю».</p>
+<hr>
+<h3 id="main-job-розуміти-що-змінилось-щоб-відповідати-лікарю-фактами">Main job. Розуміти, що змінилось, щоб відповідати лікарю фактами</h3>
+<p><a href="./jtbd.md#main-job">jtbd.md → Main job</a> · P1 · обставини: Олена переглядає зміни напередодні візиту або вже сидить у кабінеті алерголога з Соломією на руках, і лікар питає «як було з минулого разу?».</p>
+<div class="diagram"><pre class="mermaid">flowchart TD
+    M0(["Олена напередодні візиту або в кабінеті алерголога, Соломія на руках"])
+    M0 --&gt; M1("loading: записи читаються з телефона")
+    M1 --&gt; M2{"Дані прочитались?"}
+    M2 --&gt;|ні| M3("error: не вдалося відкрити записи")
+    M3 --&gt; M4{"Повтор допоміг?"}
+    M4 --&gt;|так| M5
+    M4 --&gt;|ні| MX1(["Тупик: записи недоступні, відповідь з пам'яті"])
+    M2 --&gt;|так| M5["Сьогодні"]
+    M5 --&gt; M6{"Відкрита Соломія?"}
+    M6 --&gt;|ні| M7("Перемикач: дотик на аватар Соломії")
+    M7 --&gt; M5
+    M6 --&gt;|так| M8{"Сьогодні запланований візит до алерголога?"}
+    M8 --&gt;|так| M9("Картка «Сьогодні візит: алерголог»")
+    M9 --&gt; M14
+    M8 --&gt;|ні| M10["Між візитами"]
+    M10 --&gt; M11{"Є картка алерголога?"}
+    M11 --&gt;|ні| M12("empty: ще немає лікарів чи візитів")
+    M12 --&gt; MX2(["Тупик: порівнювати немає з чим, видно лише стани на «Сьогодні»"])
+    M11 --&gt;|так| M14("loading: зведення складається з записів")
+    M14 --&gt; M15{"Є минулий візит до алерголога?"}
+    M15 --&gt;|ні| M16("empty: пресет «з останнього візиту» недоступний")
+    M16 --&gt; M17("Обрати дати вручну")
+    M17 --&gt; M18{"Дати коректні?"}
+    M18 --&gt;|ні| M19("error: «від» пізніше за «до»")
+    M19 --&gt; M17
+    M18 --&gt;|так| M20
+    M15 --&gt;|так| M20{"За період є записи?"}
+    M20 --&gt;|ні| M21("empty: за період нових записів немає, стани й поточні ліки видно")
+    M21 --&gt; MOK2(["Успіх: відповідь фактом, що нового не було"])
+    M20 --&gt;|так| M22["Зведення за період"]
+    M22 --&gt; M23{"Олена вже на прийомі?"}
+    M23 --&gt;|ні| M24{"Під час перегляду виникло питання?"}
+    M24 --&gt;|ні| MOK3(["Успіх: Олена знає, що змінилось, і готова до візиту"])
+    M24 --&gt;|так| M25["Питання до візиту"]
+    M25 --&gt; M26{"Текст введено і лікар обраний?"}
+    M26 --&gt;|ні| M27("error: питання без тексту не зберігається")
+    M27 --&gt; M25
+    M26 --&gt;|так| M28("Збережено: питання до алерголога")
+    M28 --&gt; M22
+    M23 --&gt;|так| M30("Показати лікарю: на весь екран, великий шрифт")
+    M30 --&gt; M31{"Відповідь на питання лікаря є у зведенні?"}
+    M31 --&gt;|ні| M32["Стрічка"]
+    M32 --&gt; M33{"Запис знайшовся поза періодом?"}
+    M33 --&gt;|ні| MX3(["Тупик: цього не записували"])
+    M33 --&gt;|так| M34
+    M31 --&gt;|так| M34{"Лікар просить файл?"}
+    M34 --&gt;|ні| MOK(["Успіх: лікар почув факти, а не пам'ять"])
+    M34 --&gt;|так| M35("loading: PDF складається")
+    M35 --&gt; M36{"PDF зберігся?"}
+    M36 --&gt;|так| M37("PDF збережено")
+    M37 --&gt; MOK
+    M36 --&gt;|ні| M38("error: не вдалося зберегти PDF")
+    M38 --&gt; MX4(["Тупик для файлу: лікар бачить лише екран телефона"])
+
+    classDef empty fill:#f3efe6,stroke:#a89f8c,color:#2b2b2b
+    classDef error fill:#f6e3dc,stroke:#b07a64,color:#2b2b2b
+    classDef loading fill:#e6ecf2,stroke:#7d93a8,color:#2b2b2b
+    classDef ok fill:#e3efe1,stroke:#6f9a6a,color:#2b2b2b
+    classDef dead fill:#eeeeee,stroke:#888888,stroke-dasharray:4 3,color:#2b2b2b
+    class M12,M16,M21 empty
+    class M3,M19,M27,M38 error
+    class M1,M14,M35 loading
+    class MOK,MOK2,MOK3 ok
+    class MX1,MX2,MX3,MX4 dead</pre></div>
+<p><strong>Розвилки:</strong></p>
+<ol>
+<li><strong>Дані прочитались?</strong> Записи лежать тільки на телефоні (IndexedDB). Якщо сховище не відкрилось і повтор не допоміг — тупик.</li>
+<li><strong>Відкрита Соломія?</strong> Застосунок пам&#39;ятає останню дитину, але це може бути Марко. Тоді один дотик на аватар у перемикачі.</li>
+<li><strong>Сьогодні запланований візит до алерголога?</strong> Якщо так, картка «Сьогодні візит» на «Сьогодні» веде у зведення за 1 дотик. Якщо ні, шлях іде через «Між візитами».</li>
+<li><strong>Є картка алерголога?</strong> Якщо мама ще не записала жодного візиту, порівнювати немає з чим.</li>
+<li><strong>Є минулий візит до алерголога?</strong> Без нього пресет «з останнього візиту» не працює, і дати обираються вручну.</li>
+<li><strong>Дати коректні?</strong> Хибне введення: «від» пізніше за «до».</li>
+<li><strong>За період є записи?</strong> Якщо ні, це теж факт для лікаря: нового не було.</li>
+<li><strong>Олена вже на прийомі?</strong> Напередодні зведення — для неї самої, на прийомі — для показу лікарю.</li>
+<li><strong>Під час перегляду виникло питання?</strong> Питання додається до алерголога й повертає Олену у зведення.</li>
+<li><strong>Текст введено і лікар обраний?</strong> Порожнє питання не зберігається.</li>
+<li><strong>Відповідь є у зведенні?</strong> Якщо лікар питає про давніше, Олена шукає в Стрічці. Не знайшла — тупик.</li>
+<li><strong>Лікар просить файл?</strong> PDF — додаткова можливість, не головна (бриф, 4.4).</li>
+<li><strong>PDF зберігся?</strong> Якщо ні, лишається тільки показ з екрана.</li>
+</ol>
+<p><strong>Стани:</strong></p>
+<ul>
+<li><strong>loading:</strong> записи читаються з телефона · зведення складається з записів · PDF складається.</li>
+<li><strong>empty:</strong> ще немає лікарів чи візитів · пресет «з останнього візиту» недоступний · за період нових записів немає.</li>
+<li><strong>error:</strong> не вдалося відкрити записи · «від» пізніше за «до» · питання без тексту · не вдалося зберегти PDF.</li>
+<li><strong>Інші стани:</strong> перемикач дитини · картка «Сьогодні візит» · вибір дат вручну · питання збережено · «Показати лікарю» на весь екран · PDF збережено.</li>
+<li><strong>Успіх (3):</strong> Олена готова до візиту · лікар почув факти · відповідь, що нового не було.</li>
+<li><strong>Тупики (4):</strong> записи недоступні · немає з чим порівнювати · цього не записували · PDF не зберігся.</li>
+</ul>
+<hr>
+<h3 id="r1-не-тримати-графік-ліків-у-голові">R1. Не тримати графік ліків у голові</h3>
+<p><a href="./jtbd.md#r1-не-тримати-графік-ліків-у-голові">jtbd.md → R1</a> · P1 · обставини: вечір, Олена готує вечерю, час антигістамінного засобу Соломії.</p>
+<div class="diagram"><pre class="mermaid">flowchart TD
+    R0(["Вечір, час антигістамінного засобу Соломії"])
+    R0 --&gt; R1{"Застосунок доданий на екран і сповіщення дозволені?"}
+    R1 --&gt;|ні| R2["Додати на екран"]
+    R2 --&gt; R3{"Вдалося додати й дозволити?"}
+    R3 --&gt;|ні| R4("error: нагадування не доходять, лишається тільки «Сьогодні»")
+    R4 --&gt; R5{"Олена сама відкрила застосунок?"}
+    R5 --&gt;|ні| RX1(["Тупик: дозу забуто, вона лишається «не відмічено»"])
+    R5 --&gt;|так| R8
+    R3 --&gt;|так| R6
+    R1 --&gt;|так| R6(["Сповіщення: час дати антигістамінний засіб"])
+    R6 --&gt; R7{"Сповіщення прийшло вчасно?"}
+    R7 --&gt;|ні| R5
+    R7 --&gt;|так| R8["Сьогодні"]
+    R8 --&gt; R9{"Є дози на сьогодні?"}
+    R9 --&gt;|ні| R10("empty: доз на сьогодні немає")
+    R10 --&gt; R11{"Курс уже заведено?"}
+    R11 --&gt;|так| ROK2(["Успіх: сьогодні за розкладом давати нічого"])
+    R11 --&gt;|ні| R12["Ліки чи вітамін"]
+    R12 --&gt; R13{"Назва, доза текстом і розклад заповнені?"}
+    R13 --&gt;|ні| R14("error: заповніть назву, дозу й розклад")
+    R14 --&gt; R12
+    R13 --&gt;|так| R8
+    R9 --&gt;|так| R15{"Доза вже відмічена?"}
+    R15 --&gt;|так| R16("Стан: дано о 20:05")
+    R16 --&gt; ROK3(["Успіх: доза не повторилась"])
+    R15 --&gt;|ні| R17{"Дала чи пропустила?"}
+    R17 --&gt;|дала| R18("Відмітка «дано»")
+    R17 --&gt;|пропустила| R19("Відмітка «пропущено», без порад")
+    R18 --&gt; R20("loading: відмітка зберігається")
+    R19 --&gt; R20
+    R20 --&gt; R21{"Збереглось?"}
+    R21 --&gt;|ні| R22("error: відмітка не збереглась, доза лишається «не відмічено»")
+    R22 --&gt; R23{"Повтор допоміг?"}
+    R23 --&gt;|ні| RX2(["Тупик: застосунок не зберігає, графік знову в голові"])
+    R23 --&gt;|так| R24
+    R21 --&gt;|так| R24("Підтвердження: дано о 20:12, можна скасувати")
+    R24 --&gt; R25{"Відмітила помилково?"}
+    R25 --&gt;|так| R17
+    R25 --&gt;|ні| ROK(["Успіх: доза не загубилась і не повторилась"])
+
+    classDef empty fill:#f3efe6,stroke:#a89f8c,color:#2b2b2b
+    classDef error fill:#f6e3dc,stroke:#b07a64,color:#2b2b2b
+    classDef loading fill:#e6ecf2,stroke:#7d93a8,color:#2b2b2b
+    classDef ok fill:#e3efe1,stroke:#6f9a6a,color:#2b2b2b
+    classDef dead fill:#eeeeee,stroke:#888888,stroke-dasharray:4 3,color:#2b2b2b
+    class R10 empty
+    class R4,R14,R22 error
+    class R20 loading
+    class ROK,ROK2,ROK3 ok
+    class RX1,RX2 dead</pre></div>
+<p><strong>Розвилки:</strong></p>
+<ol>
+<li><strong>Застосунок доданий на екран і сповіщення дозволені?</strong> На iPhone web push працює тільки для PWA на головному екрані (бриф, розділ 7). Якщо ні — екран «Додати на екран».</li>
+<li><strong>Вдалося додати й дозволити?</strong> Мама може відмовити в дозволі або не впоратись з інструкцією. Тоді нагадувань немає, лишається «Сьогодні».</li>
+<li><strong>Сповіщення прийшло вчасно?</strong> Зовнішній сервіс може не доставити push. Чи працюють дії в web push на iOS — <span class="q">[?]</span> (research.md, розділ 3).</li>
+<li><strong>Олена сама відкрила застосунок?</strong> Якщо ні, доза забута — тупик, і вона лишається «не відмічено».</li>
+<li><strong>Є дози на сьогодні?</strong> Їх може не бути через розклад «через день» або тому, що курс ще не заведено.</li>
+<li><strong>Курс уже заведено?</strong> Якщо ні, Олена заводить курс у «Ліки чи вітамін».</li>
+<li><strong>Назва, доза текстом і розклад заповнені?</strong> Хибне чи неповне введення курсу.</li>
+<li><strong>Доза вже відмічена?</strong> Захист від повтору: видно час відмітки.</li>
+<li><strong>Дала чи пропустила?</strong> «Пропущено» лише фіксується, без порад (бриф, розділ 5).</li>
+<li><strong>Збереглось?</strong> Відмітка може не записатись. Неправильний статус дози — головна скарга на MyTherapy [T-rss].</li>
+<li><strong>Повтор допоміг?</strong> Якщо ні — тупик.</li>
+<li><strong>Відмітила помилково?</strong> Відмітку можна скасувати й поставити заново.</li>
+</ol>
+<p><strong>Стани:</strong></p>
+<ul>
+<li><strong>loading:</strong> відмітка зберігається.</li>
+<li><strong>empty:</strong> доз на сьогодні немає.</li>
+<li><strong>error:</strong> нагадування не доходять · не заповнено назву, дозу чи розклад · відмітка не збереглась.</li>
+<li><strong>Інші стани:</strong> «дано о 20:05» (вже відмічено) · відмітка «дано» · відмітка «пропущено» · підтвердження з можливістю скасувати.</li>
+<li><strong>Успіх (3):</strong> доза не загубилась і не повторилась · доза не повторилась · сьогодні давати нічого.</li>
+<li><strong>Тупики (2):</strong> дозу забуто без нагадування · застосунок не зберігає відмітку.</li>
+</ul>
+<hr>
+<h3 id="r2-зафіксувати-симптом-поки-він-є">R2. Зафіксувати симптом, поки він є</h3>
+<p><a href="./jtbd.md#r2-зафіксувати-симптом-поки-він-є">jtbd.md → R2</a> · P1 · обставини: у Соломії новий висип, вона на руках у Олени, вільна одна рука. Ціль брифу: ≤ 3 дотики й ≤ 10 секунд.</p>
+<div class="diagram"><pre class="mermaid">flowchart TD
+    S0(["У Соломії новий висип, вона на руках, вільна одна рука"])
+    S0 --&gt; S1["Сьогодні"]
+    S1 --&gt; S2("Аркуш «+»: вибір типу запису")
+    S2 --&gt; S3["Симптом"]
+    S3 --&gt; S4{"Є доступ до камери?"}
+    S4 --&gt;|ні| S5("error: камера недоступна, дозволити в налаштуваннях")
+    S5 --&gt; S6{"Дозволила?"}
+    S6 --&gt;|так| S7
+    S6 --&gt;|ні| S8("Записати тільки текстом")
+    S8 --&gt; S9{"Текст введено?"}
+    S9 --&gt;|ні| S10("error: порожній запис не зберігається")
+    S10 --&gt; S8
+    S9 --&gt;|так| S12
+    S4 --&gt;|так| S7(["Камера: знімок"])
+    S7 --&gt; S11{"Знімок вдався?"}
+    S11 --&gt;|ні| S7
+    S11 --&gt;|так| S12("loading: запис і фото зберігаються в застосунку")
+    S12 --&gt; S13{"Збереглось?"}
+    S13 --&gt;|ні| S14("error: не вистачає місця чи збій збереження")
+    S14 --&gt; S15{"Повтор допоміг?"}
+    S15 --&gt;|ні| SX1(["Тупик: висип не записано"])
+    S15 --&gt;|так| S16
+    S13 --&gt;|так| S16("Збережено: Соломія, зараз, можна додати опис")
+    S16 --&gt; S17{"Записано на ту дитину?"}
+    S17 --&gt;|ні| S18("Змінити дитину в записі")
+    S18 --&gt; S16
+    S17 --&gt;|так| S19{"Такий висип уже записували?"}
+    S19 --&gt;|ні| S20("empty: перший запис, порівнювати ні з чим")
+    S20 --&gt; SOK2(["Успіх: висип записано, потрапить у зведення"])
+    S19 --&gt;|так| S21["Стрічка"]
+    S21 --&gt; S22("Серія фото висипу за часом")
+    S22 --&gt; SOK(["Успіх: видно, як висип змінювався"])
+
+    classDef empty fill:#f3efe6,stroke:#a89f8c,color:#2b2b2b
+    classDef error fill:#f6e3dc,stroke:#b07a64,color:#2b2b2b
+    classDef loading fill:#e6ecf2,stroke:#7d93a8,color:#2b2b2b
+    classDef ok fill:#e3efe1,stroke:#6f9a6a,color:#2b2b2b
+    classDef dead fill:#eeeeee,stroke:#888888,stroke-dasharray:4 3,color:#2b2b2b
+    class S20 empty
+    class S5,S10,S14 error
+    class S12 loading
+    class SOK,SOK2 ok
+    class SX1 dead</pre></div>
+<p><strong>Дотики на happy-path:</strong> «+» → «Симптом» → знімок = <strong>3</strong>. Запис зберігається одразу зі значеннями за замовчуванням: поточна дитина, зараз (бриф, розділ 8).</p>
+<p><strong>Розвилки:</strong></p>
+<ol>
+<li><strong>Є доступ до камери?</strong> Браузер чи система можуть не дати доступ.</li>
+<li><strong>Дозволила?</strong> Якщо ні, симптом записується тільки текстом.</li>
+<li><strong>Текст введено?</strong> Порожній запис без фото й тексту не зберігається.</li>
+<li><strong>Знімок вдався?</strong> Розмите фото Олена перезнімає сама. Застосунок якість не оцінює.</li>
+<li><strong>Збереглось?</strong> Фото важкі, місця на телефоні може не вистачити.</li>
+<li><strong>Повтор допоміг?</strong> Якщо ні — тупик.</li>
+<li><strong>Записано на ту дитину?</strong> За замовчуванням — поточна дитина, а це може бути Марко. Дитину можна змінити просто в записі.</li>
+<li><strong>Такий висип уже записували?</strong> Якщо ні, порівнювати нема з чим. Якщо так, серію фото видно в Стрічці. Як саме пов&#39;язати записи одного висипу, ще не вирішено (sitemap.md, сутність 3) — <span class="q">[?]</span>.</li>
+</ol>
+<p><strong>Стани:</strong></p>
+<ul>
+<li><strong>loading:</strong> запис і фото зберігаються.</li>
+<li><strong>empty:</strong> перший запис цього висипу.</li>
+<li><strong>error:</strong> камера недоступна · порожній запис · не вистачає місця чи збій збереження.</li>
+<li><strong>Інші стани:</strong> аркуш «+» · запис тільки текстом · «Збережено, можна додати опис» · зміна дитини · серія фото за часом.</li>
+<li><strong>Успіх (2):</strong> видно, як висип змінювався · висип записано вперше.</li>
+<li><strong>Тупик (1):</strong> висип не записано.</li>
+</ul>
+<hr>
+<h3 id="r3-не-загубити-результат-візиту">R3. Не загубити результат візиту</h3>
+<p><a href="./jtbd.md#r3-не-загубити-результат-візиту">jtbd.md → R3</a> · P1 · обставини: Олена виходить з кабінету алерголога з висновком на папері, Соломія на руках.</p>
+<div class="diagram"><pre class="mermaid">flowchart TD
+    V0(["Олена виходить з кабінету алерголога з висновком на папері"])
+    V0 --&gt; V1["Сьогодні"]
+    V1 --&gt; V2{"Візит був запланований?"}
+    V2 --&gt;|так| V3("Картка «Сьогодні візит: алерголог»")
+    V3 --&gt; V6
+    V2 --&gt;|ні| V4("Аркуш «+»: Візит")
+    V4 --&gt; V5{"Алерголог уже є серед лікарів?"}
+    V5 --&gt;|ні| V5a("Новий лікар: спеціальність текстом")
+    V5a --&gt; V6
+    V5 --&gt;|так| V6["Візит"]
+    V6 --&gt; V7{"Є відкриті питання до алерголога?"}
+    V7 --&gt;|ні| V8("empty: питань до цього лікаря немає")
+    V7 --&gt;|так| V9("Відмітити: обговорене чи лишається відкритим")
+    V8 --&gt; V10
+    V9 --&gt; V10(["Камера: фото висновку"])
+    V10 --&gt; V11{"Текст на фото читається?"}
+    V11 --&gt;|ні| V10
+    V11 --&gt;|так| V12{"Призначили нові ліки?"}
+    V12 --&gt;|так| V13["Ліки чи вітамін"]
+    V13 --&gt; V14{"Назва, доза текстом і розклад заповнені?"}
+    V14 --&gt;|ні| V15("error: заповніть назву, дозу й розклад")
+    V15 --&gt; V13
+    V14 --&gt;|так| V16
+    V12 --&gt;|ні| V16{"Лікар назвав наступний візит?"}
+    V16 --&gt;|точну дату| V17("Наступний візит: дата й нагадування")
+    V16 --&gt;|приблизно| V18("Наступний візит: приблизно через N місяців")
+    V16 --&gt;|ні| V19("empty: наступний візит не заплановано, питання чекають у лікаря")
+    V17 --&gt; V20{"Дата в майбутньому?"}
+    V20 --&gt;|ні| V21("error: наступний візит не може бути в минулому")
+    V21 --&gt; V17
+    V20 --&gt;|так| V22
+    V18 --&gt; V22
+    V19 --&gt; V22("loading: візит і фото зберігаються")
+    V22 --&gt; V23{"Збереглось?"}
+    V23 --&gt;|ні| V24("error: візит не збережено, введене лишається на екрані")
+    V24 --&gt; V25{"Повтор допоміг?"}
+    V25 --&gt;|ні| VX1(["Тупик: висновок лишився тільки на папері"])
+    V25 --&gt;|так| V26
+    V23 --&gt;|так| V26("Збережено: візит відбувся")
+    V26 --&gt; V27["Між візитами"]
+    V27 --&gt; VOK(["Успіх: висновок в історії, нове коло до алерголога почалось"])
+
+    classDef empty fill:#f3efe6,stroke:#a89f8c,color:#2b2b2b
+    classDef error fill:#f6e3dc,stroke:#b07a64,color:#2b2b2b
+    classDef loading fill:#e6ecf2,stroke:#7d93a8,color:#2b2b2b
+    classDef ok fill:#e3efe1,stroke:#6f9a6a,color:#2b2b2b
+    classDef dead fill:#eeeeee,stroke:#888888,stroke-dasharray:4 3,color:#2b2b2b
+    class V8,V19 empty
+    class V15,V21,V24 error
+    class V22 loading
+    class VOK ok
+    class VX1 dead</pre></div>
+<p><strong>Розвилки:</strong></p>
+<ol>
+<li><strong>Візит був запланований?</strong> Якщо так, Олена відкриває його з картки «Сьогодні візит». Якщо ні, створює новий через «+».</li>
+<li><strong>Алерголог уже є серед лікарів?</strong> Якщо ні, лікар створюється на ходу (sitemap.md, сутність 12).</li>
+<li><strong>Є відкриті питання до алерголога?</strong> Якщо є, вони відмічаються як обговорені або лишаються відкритими.</li>
+<li><strong>Текст на фото читається?</strong> Перевіряє сама Олена й перезнімає, якщо треба.</li>
+<li><strong>Призначили нові ліки?</strong> Якщо так, курс заводиться одразу, а «хто призначив» уже заповнено.</li>
+<li><strong>Назва, доза текстом і розклад заповнені?</strong> Хибне чи неповне введення курсу.</li>
+<li><strong>Лікар назвав наступний візит?</strong> Точна дата, приблизно або ні.</li>
+<li><strong>Дата в майбутньому?</strong> Хибне введення.</li>
+<li><strong>Збереглось?</strong> Візит з фото може не записатись. Введене не губиться, лишається на екрані.</li>
+<li><strong>Повтор допоміг?</strong> Якщо ні — тупик: висновок лишився тільки на папері.</li>
+</ol>
+<p><strong>Стани:</strong></p>
+<ul>
+<li><strong>loading:</strong> візит і фото зберігаються.</li>
+<li><strong>empty:</strong> питань до цього лікаря немає · наступний візит не заплановано.</li>
+<li><strong>error:</strong> курс заповнено не повністю · дата наступного візиту в минулому · візит не збережено.</li>
+<li><strong>Інші стани:</strong> картка «Сьогодні візит» · аркуш «+» · новий лікар · відмітка питань · наступний візит з датою · наступний візит приблизно · «Збережено: візит відбувся».</li>
+<li><strong>Успіх (1):</strong> висновок в історії, нове коло до алерголога почалось.</li>
+<li><strong>Тупик (1):</strong> висновок лишився тільки на папері.</li>
+</ul>
+<hr>
+<h3 id="екрани-у-flows">Екрани у flows</h3>
+<p>Усі прямокутні вузли є в реєстрі <a href="#екрани">sitemap.md</a>. Нових екранів немає.</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Екран</th>
+<th>Файл</th>
+<th>Flows</th>
+</tr>
+</thead><tbody><tr>
+<td>Сьогодні</td>
+<td><code>home.html</code></td>
+<td>Main, R1, R2, R3</td>
+</tr>
+<tr>
+<td>Між візитами</td>
+<td><code>visits.html</code></td>
+<td>Main, R3</td>
+</tr>
+<tr>
+<td>Зведення за період</td>
+<td><code>summary.html</code></td>
+<td>Main</td>
+</tr>
+<tr>
+<td>Питання до візиту</td>
+<td><code>question.html</code></td>
+<td>Main</td>
+</tr>
+<tr>
+<td>Стрічка</td>
+<td><code>timeline.html</code></td>
+<td>Main, R2</td>
+</tr>
+<tr>
+<td>Додати на екран</td>
+<td><code>install.html</code></td>
+<td>R1</td>
+</tr>
+<tr>
+<td>Ліки чи вітамін</td>
+<td><code>med.html</code></td>
+<td>R1, R3</td>
+</tr>
+<tr>
+<td>Симптом</td>
+<td><code>symptom.html</code></td>
+<td>R2</td>
+</tr>
+<tr>
+<td>Візит</td>
+<td><code>visit.html</code></td>
+<td>R3</td>
+</tr>
+</tbody></table></div>
+<p>Камера, сповіщення й обставини — події поза застосунком, а не екрани. «Показати лікарю», аркуш «+», перемикач дитини й картка «Сьогодні візит» — стани екранів з реєстру.</p>
+
+  </section>
+
+  <footer class="page">
+    Текстові версії: <a href="./sitemap.md">sitemap.md</a>, <a href="./flows.md">flows.md</a> · Jobs: <a href="./jtbd.md">jtbd.md</a> · Персони: <a href="./personas.md">personas.md</a> · Бриф: <a href="./CLAUDE.md">CLAUDE.md</a>
+  </footer>
+
+</main>
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+  mermaid.initialize({ startOnLoad: false, theme: "neutral", flowchart: { useMaxWidth: true }, themeVariables: { fontSize: "14px" } });
+  await mermaid.run({ querySelector: "pre.mermaid" });
+</script>
+</body>
+</html>

@@ -18,5 +18,8 @@ window.KC_NAV_TREE = [
   ] },
   { title: "Персони", children: [
     { title: "Персони, jobs і JTBD-матриця", href: "personas.html" }
+  ] },
+  { title: "Архітектура", children: [
+    { title: "Сутності, екрани, навігація і flows", href: "architecture.html" }
   ] }
 ];
