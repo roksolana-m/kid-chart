@@ -32,4 +32,4 @@
 | [personas.html](./personas.html) · [на сайті](https://roksolana-m.github.io/kid-chart/personas.html) | Персони, ієрархія jobs і матриця однією HTML-сторінкою |
 | [sitemap.md](./sitemap.md) | **Карта екранів:** сутності, реєстр екранів зі станами, навігація, матриця трасування |
 | [flows.md](./flows.md) | **Маршрути:** user flows main job і R1–R3 у Mermaid, з розвилками, станами й тупиками |
-| [architecture.html](./architecture.html) · [на сайті](https://roksolana-m.github.io/kid-chart/architecture.html) | **Інформаційна архітектура:** сутності, екрани, навігація, матриця трасування і user flows однією сторінкою; діаграми flows із зумом і підсвіткою шляхів |
+| [architecture.html](./architecture.html) · [на сайті](https://roksolana-m.github.io/kid-chart/architecture.html) | **Інформаційна архітектура:** сутності, карта екранів деревом, реєстр екранів, навігація, матриця трасування і user flows однією сторінкою; діаграми flows із зумом і підсвіткою шляхів |

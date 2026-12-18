@@ -137,7 +137,7 @@
 
 ## Знімки
 
-`architecture.html` — знімок sitemap.md і flows.md. Правка md у тому самому кроці оновлює сторінку: діаграми flows перезбирає `python3 scripts/flows_svg.py`, текст (розвилки, стани, таблиці) правиться вручну.
+`architecture.html` — знімок sitemap.md і flows.md. Правка md у тому самому кроці оновлює сторінку: дерево екранів перезбирає `python3 scripts/sitemap_tree.py`, діаграми flows — `python3 scripts/flows_svg.py`, текст (розвилки, стани, таблиці) правиться вручну.
 
 ## Імена
 
