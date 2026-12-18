@@ -728,7 +728,7 @@ def inject(svgs):
             f'<button type="button" data-zoom="in" aria-label="Збільшити">+</button>'
             f'<button type="button" data-zoom="fit">Вмістити</button>'
             f'<button type="button" data-zoom="full">На весь екран</button>'
-            f'<span class="flow-hint">Тягніть, щоб рухати · Ctrl/⌘ + колесо або щипок — масштаб · клік на вузол — лише його зв’язки, Esc — усі</span></div>\n'
+            f'<span class="flow-hint">Тягніть, щоб рухати · Ctrl/⌘ + колесо або щипок — масштаб · клік на вузол — лише шляхи через нього, Esc — усі</span></div>\n'
             f'<div class="flow-viewport" tabindex="0" aria-label="{esc(spec["title"])}: область перегляду">'
             f'<div class="flow-stage">\n{svg}\n</div></div>\n</div><!-- /flow -->')
         last = m.end()
