@@ -21,5 +21,8 @@ window.KC_NAV_TREE = [
   ] },
   { title: "Архітектура", children: [
     { title: "Сутності, екрани, навігація і flows", href: "architecture.html" }
+  ] },
+  { title: "Структура", children: [
+    { title: "Знімок IA: sitemap, flows, трасування", href: "ia.html" }
   ] }
 ];

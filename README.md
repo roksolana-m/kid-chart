@@ -30,3 +30,7 @@
 | [personas.md](./personas.md) | **Персони:** P1 «Щоденне лікування» (primary), P2, P3 з позначками даних і [?] |
 | [jtbd.md](./jtbd.md) | **Jobs to be Done:** main job, related, emotional і social jobs, гіпотези, JTBD-матриця, ядро MVP |
 | [personas.html](./personas.html) · [на сайті](https://roksolana-m.github.io/kid-chart/personas.html) | Персони, ієрархія jobs і матриця однією HTML-сторінкою |
+| [sitemap.md](./sitemap.md) | **Карта екранів:** сутності, реєстр екранів зі станами, навігація, матриця трасування |
+| [flows.md](./flows.md) | **Маршрути:** user flows main job і R1–R3 у Mermaid, з розвилками, станами й тупиками |
+| [architecture.html](./architecture.html) · [на сайті](https://roksolana-m.github.io/kid-chart/architecture.html) | sitemap і flows однією сторінкою, діаграми із зумом і підсвіткою шляхів |
+| [ia.html](./ia.html) · [на сайті](https://roksolana-m.github.io/kid-chart/ia.html) | **Знімок IA:** sitemap деревом, усі flows у Mermaid, матриця трасування з підсвіченими сиротами |
